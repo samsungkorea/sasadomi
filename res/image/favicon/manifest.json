@@ -1,5 +1,11 @@
 {
- "name": "App",
+ "name": "세종과학예술영재학교 기숙사",
+ "short_name": "SASADOMI",
+ "start_url": "../../../main/index.html",
+ "scope": "../../../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
  "icons": [
   {
    "src": "icon-192.png",
