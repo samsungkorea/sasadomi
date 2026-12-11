@@ -273,21 +273,15 @@
       );
     }
 
-    // 페이지 번호 — 원본 사이트(공지사항 목록)와 같은 마크업: « ‹ 번호 › »
+    // 페이지 번호 — 화살표 없이 숫자만 (원본 사이트의 페이지 번호 마크업)
     $(".fixed-lecture-page-links.out-pages").remove();
     if (shown.length) {
       var href = function (n) { return "list.html?" + (typeFilter ? "type=" + encodeURIComponent(typeFilter) + "&" : "") + "page=" + n; };
-      var link = function (n, inner) { return "<li><a href='" + href(n) + "' class='page-link'>" + inner + "</a></li>"; };
-      var icon = function (name) { return "<i class='fas fa-angle-" + name + "'></i>"; };
-      // 번호는 현재 페이지 주변 5개까지
-      var from = Math.max(1, Math.min(page - 2, pages - 4)), to = Math.min(pages, from + 4);
-      var html = link(1, icon("double-left")) +
-        (page > 1 ? link(page - 1, icon("left")) : "<li>" + icon("left") + "</li>");
-      for (var n = from; n <= to; n++) {
-        html += n === page ? "<li class='current-page'><span>" + n + "</span></li>" : link(n, n);
+      var html = "";
+      for (var n = 1; n <= pages; n++) {
+        html += n === page ? "<li class='current-page'><span>" + n + "</span></li>"
+                           : "<li><a href='" + href(n) + "' class='page-link'>" + n + "</a></li>";
       }
-      html += (page < pages ? link(page + 1, icon("right")) : "<li>" + icon("right") + "</li>") +
-        link(pages, icon("double-right"));
       $(".del-btn-wrap").after(
         '<div class="col align-center text-center fixed-lecture-page-links out-pages" style="clear:both;padding-top:20px;">' +
           "<ul class='page'>" + html + "</ul>" +
