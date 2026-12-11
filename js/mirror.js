@@ -189,28 +189,40 @@
     var $ = window.jQuery;
     if (!$) return;
 
-    // honour a type filter coming from the URL (search() builds list.html?type=N)
-    var qType = parse(location.search.replace(/^\?/, "")).type || "";
-    var pathType = (location.pathname.match(/list@[^.]*\btype=([^&.]*)/) || [])[1] || "";
-    var typeFilter = qType || pathType || "";
+    // URL 값 읽기: list.html?type=1&page=2 또는 저장본 list@page=2.html 둘 다
+    function param(name) {
+      var q = parse(location.search.replace(/^\?/, ""))[name];
+      if (q) return q;
+      var m = location.pathname.match(new RegExp("list@[^/]*\\b" + name + "=([^&.]*)"));
+      return m ? decodeURIComponent(m[1]) : "";
+    }
+    var typeFilter = param("type");
 
     var items = outLoad();
     var shown = items.filter(function (it) {
       return !typeFilter || String(it.type) === String(typeFilter);
     });
-    // 아래 반복문이 끝에서부터 그리므로 오래된 순으로 정렬 → 화면엔 최신이 위
+    // 최신이 위로
     shown.sort(function (a, b) {
-      return (Number(a.bdate) - Number(b.bdate)) || ((a.appliedTs || 0) - (b.appliedTs || 0));
+      return (Number(b.bdate) - Number(a.bdate)) || ((b.appliedTs || 0) - (a.appliedTs || 0));
     });
+
+    // 한 페이지에 14건
+    var PER_PAGE = 14;
+    var pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
+    var page = Math.min(Math.max(parseInt(param("page"), 10) || 1, 1), pages);
+    var start = (page - 1) * PER_PAGE;
+    var pageItems = shown.slice(start, start + PER_PAGE);
 
     var $tbody = $("table.table tbody");
     var $m = $(".m-table");
     $tbody.empty();
     $m.empty();
 
-    // newest first; number descending so the newest carries the highest 번호
-    for (var i = shown.length - 1, num = shown.length; i >= 0; i--, num--) {
-      var it = shown[i];
+    // 번호는 전체 기준으로, 최신이 가장 큰 번호
+    for (var i = 0; i < pageItems.length; i++) {
+      var num = shown.length - (start + i);
+      var it = pageItems[i];
       // 좁은 화면에서 "12-11(금) / 14:00"처럼 끊기지 않게, 줄바꿈은 " - "에서만
       var nw = function (s) { return '<span style="white-space:nowrap;">' + s + '</span>'; };
       var mTime = nw(fmtShort(it.bdate)) + " - " + nw(fmtShort(it.edate));
@@ -261,18 +273,18 @@
       );
     }
 
-    // 페이지 번호 — 원본 사이트(공지사항 목록)와 같은 마크업
+    // 페이지 번호 — 화살표 없이 숫자만 (원본 사이트의 페이지 번호 마크업)
     $(".fixed-lecture-page-links.out-pages").remove();
     if (shown.length) {
+      var href = function (n) { return "list.html?" + (typeFilter ? "type=" + encodeURIComponent(typeFilter) + "&" : "") + "page=" + n; };
+      var html = "";
+      for (var n = 1; n <= pages; n++) {
+        html += n === page ? "<li class='current-page'><span>" + n + "</span></li>"
+                           : "<li><a href='" + href(n) + "' class='page-link'>" + n + "</a></li>";
+      }
       $(".del-btn-wrap").after(
         '<div class="col align-center text-center fixed-lecture-page-links out-pages" style="clear:both;padding-top:20px;">' +
-          "<ul class='page'>" +
-            "<li><a href='list.html' class='page-link'><i class='fas fa-angle-double-left'></i></a></li>" +
-            "<li><i class='fas fa-angle-left'></i></li>" +
-            "<li class='current-page'><span>1</span></li>" +
-            "<li><i class='fas fa-angle-right'></i></li>" +
-            "<li><a href='list.html' class='page-link'><i class='fas fa-angle-double-right'></i></a></li>" +
-          "</ul>" +
+          "<ul class='page'>" + html + "</ul>" +
         '</div>'
       );
     }
