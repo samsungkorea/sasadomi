@@ -39,12 +39,29 @@
     if (pick) location.replace(name + "@" + pick + ".html" + location.hash);
   }
 
-  // --- Local store for 외출·외박 applications (no server in the mirror) ---
-  var OUT_KEY = "mirror_out_apply";
+  // --- 로그인한 학생 (아이디 s2026010203 = 2026학년도 1학년 2반 3번) ---
+  var USER_KEY = "mirror_user";
 
-  function outLoad() {
-    var list;
-    try { list = JSON.parse(localStorage.getItem(OUT_KEY)) || []; }
+  function parseStudentId(id) {
+    var m = /^s(\d{4})(0[1-3])(\d{2})(\d{2})$/.exec(String(id || "").toLowerCase());
+    if (!m || Number(m[3]) < 1 || Number(m[4]) < 1) return null;
+    return { year: Number(m[1]), grade: Number(m[2]), cls: Number(m[3]), num: Number(m[4]) };
+  }
+  function currentUser() {
+    try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) { return null; }
+  }
+
+  // --- Local store for 외출·외박 applications (no server in the mirror) ---
+  // 학생마다 따로 저장 (로그인 전에 쓰던 기록은 예전 키에 그대로 남음)
+  var OUT_KEY = "mirror_out_apply";
+  function outKey(userId) {
+    if (!userId) { var u = currentUser(); userId = u && u.id; }
+    return userId ? OUT_KEY + ":" + userId : OUT_KEY;
+  }
+
+  function outLoad(userId) {
+    var list, key = outKey(userId);
+    try { list = JSON.parse(localStorage.getItem(key)) || []; }
     catch (e) { return []; }
     // 중복 검사가 생기기 전에 같은 시간으로 여러 번 들어간 신청은 먼저 신청한 하나만 남김
     var seen = {};
@@ -54,11 +71,83 @@
       seen[k] = true;
       return true;
     });
-    if (clean.length !== list.length) outSave(clean);
+    if (clean.length !== list.length) outSave(clean, userId);
     return clean;
   }
-  function outSave(list) {
-    try { localStorage.setItem(OUT_KEY, JSON.stringify(list)); } catch (e) {}
+  function outSave(list, userId) {
+    try { localStorage.setItem(outKey(userId), JSON.stringify(list)); } catch (e) {}
+  }
+
+  // --- 기록 불러오기: 예전 앱 목록에서 복사한 글을 읽어 저장 ---
+  // 한 건 예) 승인12-11(금)11:14외박 | 12-11(금) 17:00 - 12-13(일) 21:00사유 귀가
+  //          (승인/보류/거절, 신청 시각, 구분 | 시작 - 끝, 사유) — 줄바꿈·띄어쓰기는 상관없음
+  var R_DATE = "(\\d{1,2})-(\\d{1,2})(?:\\s*\\([^)]*\\))?";
+  var R_TIME = "(\\d{1,2}):(\\d{2})";
+  var R_HEAD = "(승인|보류|거절)?\\s*" + R_DATE + "\\s*" + R_TIME + "\\s*(외출|외박)\\s*\\|?\\s*" +
+               R_DATE + "\\s*" + R_TIME + "\\s*[-~]\\s*" + R_DATE + "\\s*" + R_TIME + "\\s*(?:사유\\s*)?";
+  var R_NEXT = "(?=(?:승인|보류|거절)?\\s*\\d{1,2}-\\d{1,2}(?:\\s*\\([^)]*\\))?\\s*\\d{1,2}:\\d{2}\\s*(?:외출|외박)|$)";
+
+  function parseOutText(text, schoolYear) {
+    var src = String(text || "").replace(/ /g, " ").replace(/\s+/g, " ");
+    var re = new RegExp(R_HEAD + "([\\s\\S]*?)" + R_NEXT, "g");
+    // 기록에는 연도가 없음: 3~12월은 학년도 그해, 1~2월은 다음 해
+    function ts(mo, d, h, mi) {
+      mo = Number(mo);
+      var y = mo >= 3 ? schoolYear : schoolYear + 1;
+      return Date.UTC(y, mo - 1, Number(d), Number(h), Number(mi)) / 1000 - 9 * 3600;
+    }
+    var out = [], m;
+    while ((m = re.exec(src)) !== null) {
+      if (!m[0]) { re.lastIndex++; continue; }
+      var b = ts(m[7], m[8], m[9], m[10]), e = ts(m[11], m[12], m[13], m[14]);
+      if (!(e > b)) continue;
+      var applied = ts(m[2], m[3], m[4], m[5]);
+      out.push({
+        type: m[6] === "외박" ? "2" : "1",
+        bdate: b,
+        edate: e,
+        reason: m[15].trim(),
+        status: m[1] === "보류" ? "pending" : m[1] === "거절" ? "refused" : "approved",
+        appliedAt: fmtKST(applied, false),
+        appliedTs: applied
+      });
+    }
+    return out;
+  }
+
+  function importText(userId, text) {
+    var info = parseStudentId(userId);
+    var found = parseOutText(text, info ? info.year : new Date().getFullYear());
+    var list = outLoad(userId);
+    var have = {};
+    list.forEach(function (it) { have[it.type + "|" + it.bdate + "|" + it.edate] = true; });
+    var added = 0;
+    found.forEach(function (it) {
+      var k = it.type + "|" + it.bdate + "|" + it.edate;
+      if (have[k]) return;
+      have[k] = true;
+      it.id = "imp" + it.type + it.bdate;
+      list.push(it);
+      added++;
+    });
+    outSave(list, userId);
+    return { found: found.length, added: added, dup: found.length - added };
+  }
+  window.mirrorOut = { importText: importText, parse: parseOutText };
+
+  // 사이드바의 "이름 / 0학년 0반 0번"을 로그인한 학생으로
+  function fillUser() {
+    var $ = window.jQuery, u = currentUser();
+    if (!$ || !u) return;
+    var info = parseStudentId(u.id);
+    $(".user_wrap p").each(function () {
+      var $p = $(this);
+      if ($p.hasClass("class-info")) {
+        if (info) $p.html($p.html().replace(/\d+학년 \d+반 \d+번/, info.grade + "학년 " + info.cls + "반 " + info.num + "번"));
+      } else if ($.trim($p.text()) === "이름") {
+        $p.text(u.name);
+      }
+    });
   }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function fmtKST(ts, withTime) {
@@ -102,6 +191,10 @@
     var shown = items.filter(function (it) {
       return !typeFilter || String(it.type) === String(typeFilter);
     });
+    // 아래 반복문이 끝에서부터 그리므로 오래된 순으로 정렬 → 화면엔 최신이 위
+    shown.sort(function (a, b) {
+      return (Number(a.bdate) - Number(b.bdate)) || ((a.appliedTs || 0) - (b.appliedTs || 0));
+    });
 
     var $tbody = $("table.table tbody");
     var $m = $(".m-table");
@@ -114,9 +207,17 @@
       // 좁은 화면에서 "12-11(금) / 14:00"처럼 끊기지 않게, 줄바꿈은 " - "에서만
       var nw = function (s) { return '<span style="white-space:nowrap;">' + s + '</span>'; };
       var mTime = nw(fmtShort(it.bdate)) + " - " + nw(fmtShort(it.edate));
-      // 외출은 자유라 바로 승인, 외박은 사감 확인이 필요해 보류
-      var approved = String(it.type) !== "2";
+      // 불러온 기록은 적힌 상태 그대로, 새 신청은 외출=승인 / 외박=보류
+      var state = it.status || (String(it.type) === "2" ? "pending" : "approved");
+      var LABEL = { approved: "승인", pending: "보류", refused: "거절" };
+      var BADGE = { approved: "appro", pending: "applying", refused: "refuse" };
+      var TEXT = {
+        approved: '<span class="appro">승인</span>',
+        pending: '<span style="color:#888;">보류</span>',
+        refused: '<span class="refuse">거절</span>'
+      };
       // 원본 규칙: 승인·거절된 항목은 삭제할 수 없으므로 보류 항목에만 체크박스
+      var approved = state !== "pending";
       var check = approved ? "" :
         '<input type="checkbox" name="itemCheck" value="' + esc(it.id) + '">';
 
@@ -128,8 +229,7 @@
           '<td>' + mTime + '</td>' +
           '<td class="table-left">' + esc(it.reason) + '</td>' +
           '<td>' + appliedLabel(it) + '</td>' +
-          '<td>' + (approved ? '<span class="appro">승인</span>'
-                             : '<span style="color:#888;">보류</span>') + '</td>' +
+          '<td>' + TEXT[state] + '</td>' +
         '</tr>'
       );
 
@@ -140,9 +240,7 @@
             '<li style="position:absolute;left:0;top:14px;width:10%;text-align:center;">' +
               '<input type="checkbox" name="itemCheck_m" value="' + esc(it.id) + '">' +
             '</li>') +
-          '<li class="confirm ' + (approved ? 'appro' : 'applying') + '" style="font-weight:bold;">' +
-            (approved ? '승인' : '보류') +
-          '</li>' +
+          '<li class="confirm ' + BADGE[state] + '" style="font-weight:bold;">' + LABEL[state] + '</li>' +
           '<li class="info appli" style="float:right;width:auto;padding-right:12px;">' + appliedLabel(it) + '</li>' +
           '<li class="info application" style="width:88% !important;margin-top:8px;">' +
             typeLabel(it.type) +
@@ -183,8 +281,19 @@
         if (typeof data === "function") { cb = data; data = {}; }
         var res = null;
         if (data.mode === "login") {
-          res = JSON.stringify({ code: "PW_VERIFY_SUCCESS", rating: "2", grade: "0", "class": "0", class_number: "0" });
+          // 비밀번호 대신 이름으로 로그인. 아이디에서 학년·반·번호를 읽음
+          var info = parseStudentId(data.id);
+          if (!info) {
+            res = JSON.stringify({ code: "USER_NOT_EXIST" });
+          } else {
+            try {
+              localStorage.setItem(USER_KEY, JSON.stringify({ id: String(data.id).toLowerCase(), name: String(data.name || "") }));
+            } catch (e) {}
+            res = JSON.stringify({ code: "PW_VERIFY_SUCCESS", rating: "2",
+              grade: String(info.grade), "class": String(info.cls), class_number: String(info.num) });
+          }
         } else if (data.mode === "logout") {
+          try { localStorage.removeItem(USER_KEY); } catch (e) {}
           res = "OK";
         }
         if (res !== null) {
@@ -236,7 +345,7 @@
       return post.apply(this, arguments);
     };
 
-    $(function () { renderOut(); });
+    $(function () { fillUser(); renderOut(); });
   }
   hook();
 })();
