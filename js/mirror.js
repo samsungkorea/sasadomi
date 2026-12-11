@@ -87,7 +87,8 @@
     for (var i = shown.length - 1, num = shown.length; i >= 0; i--, num--) {
       var it = shown[i];
       var time = fmtKST(it.bdate, true) + " ~ " + fmtKST(it.edate, true);
-      var pending = '<span style="color:#888;">보류</span>';
+      // 외출은 자유라 바로 승인, 외박은 사감 확인이 필요해 보류
+      var status = '<span style="color:#888;">' + (String(it.type) === "2" ? "보류" : "승인") + '</span>';
 
       $tbody.append(
         '<tr>' +
@@ -97,7 +98,7 @@
           '<td>' + esc(time) + '</td>' +
           '<td class="table-left">' + esc(it.reason) + '</td>' +
           '<td>' + esc(it.appliedAt) + '</td>' +
-          '<td>' + pending + '</td>' +
+          '<td>' + status + '</td>' +
         '</tr>'
       );
 
@@ -108,7 +109,7 @@
               '<input type="checkbox" name="itemCheck_m" value="' + esc(it.id) + '" style="margin-right:8px;">' +
               '[' + typeLabel(it.type) + '] ' + esc(it.reason) +
             '</li>' +
-            '<li class="notice-info">' + esc(time) + ' · ' + pending + '</li>' +
+            '<li class="notice-info">' + esc(time) + ' · ' + status + '</li>' +
           '</div>' +
         '</ul>'
       );
