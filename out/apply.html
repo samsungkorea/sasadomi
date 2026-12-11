@@ -13,6 +13,14 @@ $(document).ready(function() {
 		"timeFormat": "H:i",
 		"step": 60
 	});
+
+	// 설문 결과 학생들이 주로 17~20시에 외출하므로 오늘 17:00 ~ 20:00을 미리 채움 (수정 가능)
+	var now = new Date(Date.now() + 9 * 3600 * 1000);	// 한국 시간 기준 오늘
+	var today = now.getUTCFullYear() + "-" + ("0" + (now.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + now.getUTCDate()).slice(-2);
+	$("#beginDate").val(today);
+	$("#beginTime").val("17:00");
+	$("#endDate").val(today);
+	$("#endTime").val("20:00");
 });
 
 function apply()
