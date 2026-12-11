@@ -54,6 +54,13 @@
   // --- Local store for 외출·외박 applications (no server in the mirror) ---
   // 학생마다 따로 저장 (로그인 전에 쓰던 기록은 예전 키에 그대로 남음)
   var OUT_KEY = "mirror_out_apply";
+  // 학생별 저장 전에 쓰던 테스트 기록은 한 번만 지움 (학생별 기록 "mirror_out_apply:아이디"는 그대로)
+  try {
+    if (!localStorage.getItem("mirror_legacy_out_cleared")) {
+      localStorage.removeItem(OUT_KEY);
+      localStorage.setItem("mirror_legacy_out_cleared", "1");
+    }
+  } catch (e) {}
   function outKey(userId) {
     if (!userId) { var u = currentUser(); userId = u && u.id; }
     return userId ? OUT_KEY + ":" + userId : OUT_KEY;
