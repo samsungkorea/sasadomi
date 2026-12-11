@@ -147,7 +147,8 @@
     var $ = window.jQuery, u = currentUser();
     if (!$ || !u) return;
     var info = parseStudentId(u.id);
-    $(".user_wrap p").each(function () {
+    // 사이드 메뉴(.user_wrap)와 모바일 메뉴 상단(.m_user_wrap)
+    $(".user_wrap p, .m_user_wrap p").each(function () {
       var $p = $(this);
       if ($p.hasClass("class-info")) {
         if (info) $p.html($p.html().replace(/\d+학년 \d+반 \d+번/, info.grade + "학년 " + info.cls + "반 " + info.num + "번"));
@@ -155,6 +156,8 @@
         $p.text(u.name);
       }
     });
+    // 상·벌점 화면의 "0학년 0반 이름"
+    if (info) $("#studentText").text(info.grade + "학년 " + info.cls + "반 " + u.name);
   }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function fmtKST(ts, withTime) {
