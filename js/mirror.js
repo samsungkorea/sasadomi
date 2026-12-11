@@ -88,7 +88,9 @@
       var it = shown[i];
       var time = fmtKST(it.bdate, true) + " ~ " + fmtKST(it.edate, true);
       // 외출은 자유라 바로 승인, 외박은 사감 확인이 필요해 보류
-      var status = '<span style="color:#888;">' + (String(it.type) === "2" ? "보류" : "승인") + '</span>';
+      var status = String(it.type) === "2"
+        ? '<span style="color:#888;">보류</span>'
+        : '<span class="appro">승인</span>';   // 원본 사이트의 승인 스타일(초록)
 
       $tbody.append(
         '<tr>' +
