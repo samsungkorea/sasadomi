@@ -56,6 +56,20 @@
     if (withTime) s += " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
     return s;
   }
+  // "12-11(금) 12:00" — 원본 사이트 목록의 날짜 표기
+  var WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+  function fmtShort(ts, withTime) {
+    var d = new Date((Number(ts) + 9 * 3600) * 1000);
+    var s = pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()) + "(" + WEEK[d.getUTCDay()] + ")";
+    if (withTime !== false) s += " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+    return s;
+  }
+  function appliedLabel(it) {
+    if (it.appliedTs) return fmtShort(it.appliedTs);
+    // 예전에 저장된 신청은 날짜만 있음
+    var t = Date.parse((it.appliedAt || "") + "T00:00:00+09:00") / 1000;
+    return isNaN(t) ? esc(it.appliedAt) : fmtShort(t, false);
+  }
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -86,34 +100,64 @@
     // newest first; number descending so the newest carries the highest 번호
     for (var i = shown.length - 1, num = shown.length; i >= 0; i--, num--) {
       var it = shown[i];
-      var time = fmtKST(it.bdate, true) + " ~ " + fmtKST(it.edate, true);
+      // 좁은 화면에서 "12-11(금) / 14:00"처럼 끊기지 않게, 줄바꿈은 " - "에서만
+      var nw = function (s) { return '<span style="white-space:nowrap;">' + s + '</span>'; };
+      var mTime = nw(fmtShort(it.bdate)) + " - " + nw(fmtShort(it.edate));
       // 외출은 자유라 바로 승인, 외박은 사감 확인이 필요해 보류
-      var status = String(it.type) === "2"
-        ? '<span style="color:#888;">보류</span>'
-        : '<span class="appro">승인</span>';   // 원본 사이트의 승인 스타일(초록)
+      var approved = String(it.type) !== "2";
+      // 원본 규칙: 승인·거절된 항목은 삭제할 수 없으므로 보류 항목에만 체크박스
+      var check = approved ? "" :
+        '<input type="checkbox" name="itemCheck" value="' + esc(it.id) + '">';
 
       $tbody.append(
         '<tr>' +
-          '<td><input type="checkbox" name="itemCheck" value="' + esc(it.id) + '"></td>' +
+          '<td>' + check + '</td>' +
           '<td>' + num + '</td>' +
           '<td>' + typeLabel(it.type) + '</td>' +
-          '<td>' + esc(time) + '</td>' +
+          '<td>' + mTime + '</td>' +
           '<td class="table-left">' + esc(it.reason) + '</td>' +
-          '<td>' + esc(it.appliedAt) + '</td>' +
-          '<td>' + status + '</td>' +
+          '<td>' + appliedLabel(it) + '</td>' +
+          '<td>' + (approved ? '<span class="appro">승인</span>'
+                             : '<span style="color:#888;">보류</span>') + '</td>' +
         '</tr>'
       );
 
+      // 모바일: 원본 사이트의 ul.title 목록 구조
       $m.append(
-        '<ul class="title" style="padding:11px 5px;">' +
-          '<div>' +
-            '<li class="notice-title">' +
-              '<input type="checkbox" name="itemCheck_m" value="' + esc(it.id) + '" style="margin-right:8px;">' +
-              '[' + typeLabel(it.type) + '] ' + esc(it.reason) +
-            '</li>' +
-            '<li class="notice-info">' + esc(time) + ' · ' + status + '</li>' +
-          '</div>' +
+        '<ul class="title" style="padding:14px 0 12px;">' +
+          (approved ? "" :
+            '<li style="position:absolute;left:0;top:14px;width:10%;text-align:center;">' +
+              '<input type="checkbox" name="itemCheck_m" value="' + esc(it.id) + '">' +
+            '</li>') +
+          '<li class="confirm ' + (approved ? 'appro' : 'applying') + '" style="font-weight:bold;">' +
+            (approved ? '승인' : '보류') +
+          '</li>' +
+          '<li class="info appli" style="float:right;width:auto;padding-right:12px;">' + appliedLabel(it) + '</li>' +
+          '<li class="info application" style="width:88% !important;margin-top:8px;">' +
+            typeLabel(it.type) +
+            '<span style="display:inline-block;width:1px;height:1em;background:#ccc;margin:0 7px;vertical-align:-2px;"></span>' +
+            mTime +
+          '</li>' +
+          '<li class="info reason" style="font-size:11pt;">' +
+            '<b style="color:#333;margin-right:4px;">사유</b>' + esc(it.reason) +
+          '</li>' +
         '</ul>'
+      );
+    }
+
+    // 페이지 번호 — 원본 사이트(공지사항 목록)와 같은 마크업
+    $(".fixed-lecture-page-links.out-pages").remove();
+    if (shown.length) {
+      $(".del-btn-wrap").after(
+        '<div class="col align-center text-center fixed-lecture-page-links out-pages" style="clear:both;padding-top:20px;">' +
+          "<ul class='page'>" +
+            "<li><a href='list.html' class='page-link'><i class='fas fa-angle-double-left'></i></a></li>" +
+            "<li><i class='fas fa-angle-left'></i></li>" +
+            "<li class='current-page'><span>1</span></li>" +
+            "<li><i class='fas fa-angle-right'></i></li>" +
+            "<li><a href='list.html' class='page-link'><i class='fas fa-angle-double-right'></i></a></li>" +
+          "</ul>" +
+        '</div>'
       );
     }
   }
@@ -150,7 +194,8 @@
             bdate: data.bdate,
             edate: data.edate,
             reason: data.reason,
-            appliedAt: fmtKST(Math.floor(Date.now() / 1000), false)
+            appliedAt: fmtKST(Math.floor(Date.now() / 1000), false),
+            appliedTs: Math.floor(Date.now() / 1000)
           });
           outSave(list);
           out = JSON.stringify({ header: "OK" });
