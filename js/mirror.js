@@ -39,6 +39,82 @@
     if (pick) location.replace(name + "@" + pick + ".html" + location.hash);
   }
 
+  // --- Local store for 외출·외박 applications (no server in the mirror) ---
+  var OUT_KEY = "mirror_out_apply";
+
+  function outLoad() {
+    try { return JSON.parse(localStorage.getItem(OUT_KEY)) || []; }
+    catch (e) { return []; }
+  }
+  function outSave(list) {
+    try { localStorage.setItem(OUT_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtKST(ts, withTime) {
+    var d = new Date((Number(ts) + 9 * 3600) * 1000);
+    var s = d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
+    if (withTime) s += " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+    return s;
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function typeLabel(t) { return String(t) === "2" ? "외박" : "외출"; }
+
+  function renderOut() {
+    if (!/\/out\/list([@.]|$)/.test(location.pathname)) return;
+    var $ = window.jQuery;
+    if (!$) return;
+
+    // honour a type filter coming from the URL (search() builds list.html?type=N)
+    var qType = parse(location.search.replace(/^\?/, "")).type || "";
+    var pathType = (location.pathname.match(/list@[^.]*\btype=([^&.]*)/) || [])[1] || "";
+    var typeFilter = qType || pathType || "";
+
+    var items = outLoad();
+    var shown = items.filter(function (it) {
+      return !typeFilter || String(it.type) === String(typeFilter);
+    });
+
+    var $tbody = $("table.table tbody");
+    var $m = $(".m-table");
+    $tbody.empty();
+    $m.empty();
+
+    // newest first; number descending so the newest carries the highest 번호
+    for (var i = shown.length - 1, num = shown.length; i >= 0; i--, num--) {
+      var it = shown[i];
+      var time = fmtKST(it.bdate, true) + " ~ " + fmtKST(it.edate, true);
+      var pending = '<span style="color:#888;">보류</span>';
+
+      $tbody.append(
+        '<tr>' +
+          '<td><input type="checkbox" name="itemCheck" value="' + esc(it.id) + '"></td>' +
+          '<td>' + num + '</td>' +
+          '<td>' + typeLabel(it.type) + '</td>' +
+          '<td>' + esc(time) + '</td>' +
+          '<td class="table-left">' + esc(it.reason) + '</td>' +
+          '<td>' + esc(it.appliedAt) + '</td>' +
+          '<td>' + pending + '</td>' +
+        '</tr>'
+      );
+
+      $m.append(
+        '<ul class="title" style="padding:11px 5px;">' +
+          '<div>' +
+            '<li class="notice-title">' +
+              '<input type="checkbox" name="itemCheck_m" value="' + esc(it.id) + '" style="margin-right:8px;">' +
+              '[' + typeLabel(it.type) + '] ' + esc(it.reason) +
+            '</li>' +
+            '<li class="notice-info">' + esc(time) + ' · ' + pending + '</li>' +
+          '</div>' +
+        '</ul>'
+      );
+    }
+  }
+
   function hook() {
     var $ = window.jQuery;
     if (!$ || $.__mirror) return;
@@ -58,8 +134,39 @@
           return $.Deferred().resolve(res).promise();
         }
       }
+
+      // 외출·외박 신청/삭제 — handled locally so the mirror behaves
+      if (typeof url === "string" && url.indexOf("school_out.action.php") >= 0 && data) {
+        if (typeof data === "function") { cb = data; data = {}; }
+        var out = null;
+        if (data.mode === "apply") {
+          var list = outLoad();
+          list.push({
+            id: String(Date.now()),
+            type: String(data.type),
+            bdate: data.bdate,
+            edate: data.edate,
+            reason: data.reason,
+            appliedAt: fmtKST(Math.floor(Date.now() / 1000), false)
+          });
+          outSave(list);
+          out = JSON.stringify({ header: "OK" });
+        } else if (data.mode === "apply_del") {
+          var del = String(data.del_items || "").split(",");
+          var kept = outLoad().filter(function (it) { return del.indexOf(String(it.id)) < 0; });
+          outSave(kept);
+          out = "OK";
+        }
+        if (out !== null) {
+          setTimeout(function () { if (cb) cb(out); }, 0);
+          return $.Deferred().resolve(out).promise();
+        }
+      }
+
       return post.apply(this, arguments);
     };
+
+    $(function () { renderOut(); });
   }
   hook();
 })();
