@@ -1,6 +1,6 @@
 {
- "name": "세종과학예술영재학교 기숙사",
- "short_name": "SASADOMI",
+ "name": "외출",
+ "short_name": "외출",
  "start_url": "../../../main/index.html",
  "scope": "../../../",
  "display": "standalone",
