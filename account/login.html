@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>세종과학예술영재학교</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+	<meta name="description" content="세종과학예술영재학교 기숙사">
+	<meta property="og:title" content="세종과학예술영재학교">
+	<meta property="og:description" content="세종과학예술영재학교 기숙사">
+	<link rel="apple-touch-icon" sizes="180x180" href="../res/image/favicon/apple-icon-180x180.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="../res/image/favicon/favicon-16x16.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="../res/image/favicon/favicon-32x32.png">
+	<link rel="manifest" href="../res/image/favicon/manifest.json">
+	<meta name="theme-color" content="#ffffff">
+	<link rel="stylesheet" href="../vendor/bootstrap/3.3.2/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="../css/style.css"/>
+	<link rel="stylesheet" href="../vendor/xeicon/2/xeicon.min.css">
+	<script src="../js/jquery-3.1.1.min.js"></script>
+	<script src="../js/mirror.js"></script>
+</head>
+<script>
+$(document).ready(function() {
+	// 안드로이드 WebView에서 키보드 열리고 닫혔을 때, 화면이 멈춘 상태로 움직이기 않기 때문에 onresize 추가
+	var agent = navigator.userAgent.toLocaleLowerCase();
+	if ( agent.search("android") > -1 ) {
+		window.onresize= function() {
+      document.getElementById("main").style.height = window.innerHeight + "px";
+    };
+	}
+	// 안드로이드 WebView에서는 아이디 저장 기능 숨김
+	if ( agent.search("sasa_android") > -1 ) {
+		$(".id-save").hide();
+	}
+
+	if ( $(".id-save").is(":visible") ) {
+		var id = localStorage.userID;
+		if ( id ) {
+			$("#idInput").val(atob(id));
+			$("#idSaveCheck").prop("checked", true);
+		}
+	}
+});
+
+function login()
+{
+	var alertBox = $('.alert-danger');
+
+	var id = $.trim($("#idInput").val());
+	if ( !id ) {
+		alertBox.css('visibility', 'visible').text('아이디를 입력해주세요');
+		$("#idInput").focus().val('');
+		return;
+	}
+
+	var pw = $.trim($("#pwInput").val());
+	if ( !pw ) {
+		alertBox.css('visibility', 'visible').text('비밀번호를 입력해주세요');
+		$("#pwInput").focus().val('');
+		return;
+	}
+
+	var idSaveCheck = $("#idSaveCheck").prop("checked");
+
+	alertBox.css('visibility', 'hidden').text('');
+	$.post("/Lib/user.action.php", {
+		mode: "login",
+		id: id,
+		pw: pw
+	}, function(data) {
+		console.log('Data: ' + data);
+		var response = JSON.parse(data);
+		if ( response.code == 'PW_VERIFY_SUCCESS' ) {
+			var agent = navigator.userAgent.toLocaleLowerCase();
+			if ( agent.search("sasa_android") > -1 ) {
+				SASA.loginSuccess(id, pw, "2022_1", response.rating, response.grade, response.class, response.class_number);
+			}
+
+			if ( $(".id-save").is(":visible") ) {
+				localStorage.clear();
+				if ( idSaveCheck ) {
+					localStorage.userID = btoa(id);
+				}
+			}
+
+			location.href = "../main/index.html";
+		}
+		else if ( response.code == 'USER_NOT_EXIST' ) {
+			alert = '아이디를 확인해주세요';
+		}
+		else if ( response.code == 'PW_VERIFY_FAIL' ) {
+			alert = '비밀번호를 확인해주세요';
+		}
+		else {
+			alert = '서버 점검중입니다';
+		}
+		$('.alert-danger').css('visibility', 'visible').text(alert);
+	});
+}
+</script>
+<style>
+.login-alert-box {
+	position: relative;
+	top: 50px;
+	width: 100%;
+	text-align: center;
+}
+.login-alert-box .alert {
+	font-size: 14px;
+	margin: 0 auto;
+	width: 300px;
+}
+</style>
+<body>
+	<div id="main" class="container login_wrap">
+		<div class="login scoollogo">
+			<img src="../res/image/login_logo2.png" alt="로그인페이지 로고">
+		</div>
+		<div class="login id_box">
+			<img src="../res/image/login_ico.png" alt="로그인페이지 사람 이미지">
+			<p class="id"><input type="text" id="idInput" placeholder="아이디" onkeydown="if(event.keyCode==13)login();"/></p>
+			<p class="pw"><input type="password" id="pwInput" placeholder="비밀번호" onkeydown="if(event.keyCode==13)login();"/></p>
+			<p class="id-save"><input type="checkbox" id="idSaveCheck"/><label>아이디 저장</label></p>
+			<p class="connect"><button onclick="login();">로그인</button></p>
+
+			<div class="login-alert-box">
+				<div class="alert alert-danger h4 invisible" role="alert"></div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

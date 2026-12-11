@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>세종과학예술영재학교 - 자율학습</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="세종과학예술영재학교 기숙사 자율학습 신청 목록">
+	<meta property="og:title" content="세종과학예술영재학교">
+	<meta property="og:description" content="세종과학예술영재학교 기숙사 자율학습 신청 목록">
+	<link rel="apple-touch-icon" sizes="180x180" href="../res/image/favicon/apple-icon-180x180.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="../res/image/favicon/favicon-16x16.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="../res/image/favicon/favicon-32x32.png">
+	<link rel="manifest" href="../res/image/favicon/manifest.json">
+	<meta name="theme-color" content="#ffffff">
+	<link rel="stylesheet" href="../vendor/bootstrap/3.3.2/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="../css/style.css"/>
+	<link rel="stylesheet" href="../vendor/jquery-ui/1.12.1/themes/base/jquery-ui.css">
+	<link rel="stylesheet" href="../vendor/fontawesome/5.8.1/css/all.css">
+	<link rel="stylesheet" href="../vendor/xeicon/2/xeicon.min.css">
+	<script src="../js/jquery-3.1.1.min.js"></script>
+	<script src="../js/mirror.js"></script>
+	<script src="../js/jquery-ui.min.js"></script>
+</head>
+<script>
+$(document).ready(function() {
+	// 메뉴 설정
+	$("#studyMenu").addClass("ov");
+	$("#studySubMenu").show();
+	$("#studyApplySubMenu").addClass("sub-ov");
+
+	$("#popCloseBtn_one").click(function() {
+		$("#applyPopup").hide();
+		$(".fl_body").css("min-height", "auto");
+	});
+});
+
+function showApplyPopup()
+{
+	$(".fl_body").css("min-height", "790px");
+	$("#applyFormArea").load("apply.html");
+	$("#applyPopup").show();
+}
+
+function search()
+{
+	var time = $("#searchTimeSelect option:selected").val();
+	var place = $("#searchPlaceSelect option:selected").val();
+
+	var searchUrl = "list.html?";
+	searchUrl += "time=" + time + "&place=" + place;
+	location.href = searchUrl;
+}
+
+function moveStatisticsPage()
+{
+	location.href = "statistics_personal.html";
+}
+
+function delItems()
+{
+	var delItems = "";
+	$(":checkbox[name=itemCheck]:checked").each(function() {
+		if ( delItems != "" ) {
+			delItems += "," + this.value;
+		}
+		else {
+			delItems = this.value;
+		}
+	});
+	$(":checkbox[name=itemCheck_m]:checked").each(function() {
+		if ( delItems != "" ) {
+			delItems += "," + this.value;
+		}
+		else {
+			delItems = this.value;
+		}
+	});
+
+	if ( !delItems ) {
+		alert("삭제할 항목을 선택해주세요");
+		return;
+	}
+
+	if ( confirm("삭제하시겠습니까?") ) {
+		$.post("/Lib/study_apply.action.php", {
+			mode: "apply_del",
+			del_items: delItems
+		}, function(result) {
+			if ( result.indexOf("OK") != -1 ) {
+				location.reload();
+			}
+			else {
+				result = JSON.parse(result);
+				if ( result.content == "PERM_ERR" ) {
+					alert("권한이 없습니다");
+				}
+				else if ( result.content == "CHANGED_STATE_EXIST" ) {
+					alert("관리자가 승인 또는 거절한 항목이 포함되어 있기 때문에 삭제할 수 없습니다");
+				}
+				else {
+					alert("삭제 실패하였습니다");
+				}
+			}
+		});
+	}
+}
+</script>
+<body>
+<div class="main">
+  <script>
+$(document).ready(function() {
+	$("#yearSelect").change(function() {
+		var year = this.value;
+
+		$.post("/Lib/setting.action.php", {
+			mode: "change_year",
+			year: year
+		}, function(result) {
+			result = JSON.parse(result);
+			if ( result.header == "OK" ) {
+				location.href = "../main/index.html";
+			}
+			else {
+				alert("연도 변경에 실패하였습니다");
+			}
+		});
+  });
+
+	$("#menuOpen").click(function() {
+		location.href = "../main/m_left_menu.html";
+	})
+});
+
+function moveDevPage()
+{
+    location.href = "../device/list.html";
+}
+
+function moveOperationPage()
+{
+	location.href = "../operation/journal_lookup.html";
+}
+
+function moveLecturePage()
+{	
+	location.href = "../lecture/lecture_list.html";
+}
+
+function moveOutPage()
+{
+    location.href = "../out/list.html";
+}
+
+function moveStudyPage()
+{
+  
+    location.href = "list.html";
+}
+
+function movePointPage()
+{
+    location.href = "../point/list.html";
+}
+
+function settings() {
+    $.post("/Lib/settings.action.php", {
+        name: "study_apply_time_limit",
+        value: $("#satl").val()
+    }, function(result) {
+        console.log(result);
+    });
+}
+
+function moveHealthPage()
+{
+    location.href = "../health/inbody_list.html";
+}
+
+function startNewYear()
+{
+	location.href = "/main/new_year_change.php";
+}
+
+function logout()
+{
+  $.post("/Lib/user.action.php", {
+		mode: "logout"
+	}, function(result) {
+		if ( result.indexOf("OK") != -1 ) {
+			location.href = "../account/login.html";
+		}
+	});
+}
+</script>
+
+<style>
+.head_wrap {
+  padding: 15% 10% 2% 10%;
+}
+.user_wrap {
+	margin-top: 20px;
+	padding: 27px 0;
+}
+.user_wrap .class-info {
+  font-size: 13pt;
+  margin-top: 10px;
+}
+.menu_wrap {
+  margin-top: 50px;
+}
+.menu_wrap li {
+  float: none;
+  font-size: 14pt;
+  color: #36a3db;
+}
+.menu_wrap li:hover {
+  color: #0a4a7f;
+}
+.menu_wrap li:hover img {
+  background: #0a4a7f;
+}
+.menu_wrap li:last-of-type {
+  border-bottom: 0;
+}
+.menu_wrap li.ov {
+  color: #0a4a7f;
+  font-weight: bold;
+  border-top: 2px solid #0a4a7f;
+  border-bottom: 2px solid #0a4a7f;
+}
+.menu_wrap li.ov img {
+  background: #0a4a7f;
+}
+.menu_wrap li span {
+  width: 100px;
+  display: inline-block;
+  margin-left: 20px;
+}
+.menu_wrap .sub-menu {
+  display: none;
+}
+.menu_wrap .sub-menu li {
+  font-size: 12pt;
+  line-height: 40px;
+  height: 40px;
+  text-align: left;
+  border-bottom: 1px dotted #ccc;
+}
+.menu_wrap .sub-menu li::before {
+  content: "·";
+  margin-right: 5px;
+}
+.menu_wrap .sub-menu li:last-child {
+  border-bottom: 0;
+}
+.menu_wrap .sub-menu li.center-line {
+  width: 65%;
+  margin: 0 18%;
+  padding: 0 5%;
+  text-indent: 5px;
+  overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.menu_wrap .sub-menu li.sub-ov {
+  color: #0a4a7f;
+  font-weight: bold;
+}
+.data_wrap {
+  margin-top: 30px;
+}
+.owner {
+  padding: 0 10% 2% 10%;
+}
+.owner .menu_wrap {
+  margin-top: 18px;
+}
+.owner .menu_wrap li {
+  line-height: 63px;
+  height: 63px;
+}
+.owner .menu_wrap .sub-menu li {
+  line-height: 40px;
+  height: 40px;
+}
+.owner .user_lock {
+  margin-top: 30px;
+}
+</style>
+<div class="leftWrap">
+
+  <div class="head_wrap ">
+    <a href="../main/index.html" class="menu_logo">
+      <img src="../res/image/menu_logo.png" class="logo" alt="메뉴 로고">
+    </a>
+		<a href="../main/index.html" class="m_menu_logo">
+			<img src="../res/image/m_logo.png" class="logo" alt="모바일 메뉴 로고">
+		</a>
+    <div class="user_wrap">
+      <p>이름</p>
+        <p class="class-info">0학년 0반 0번</p>
+    </div>
+
+    <div class="menu_wrap">
+      <ul class="mainmenu">
+        <li class="mmenu" id="noticeMenu" onclick="location.href = '../board/notice_list.html';">
+          <span>공지사항</span>
+        </li>
+		<li class="mmenu" id="operationMenu" onclick="moveOperationPage();" style="display:none;">
+          <span>운영일지</span>
+        </li>
+        <ul class="sub-menu" id="operationSubMenu" style="display:none;">
+          <li class="center-line" id="writeSubMenu" onclick="location.href = '../operation/journal_write.html';">운영일지 작성</li>
+          <li class="center-line" id="lookupSubMenu" onclick="location.href = '../operation/journal_lookup.html';">운영일지 조회</li>
+        </ul>
+		<li class="mmenu" id="scheduleMenu" onclick="location.href = '../schedule/academic.html';" style="display:none;">
+		  <span>학사일정</span>
+		</li>
+        <li class="mmenu" id="outMenu" onclick="moveOutPage();" >
+          <span>외출·외박</span>
+        </li>
+        <ul class="sub-menu" id="outSubMenu">
+          <li class="center-line" id="outApplySubMenu" onclick="location.href = '../out/apply_list.html';">승인 / 거절</li>
+        </ul>
+		<li class="mmenu" id="deviceMenu" onclick="moveDevPage();" >
+		  <span>전자기기</span>
+		</li>
+		<ul class="sub-menu" id="devSubMenu">
+		</ul>
+		<li class="mmenu" id="lectureMenu" onclick="moveLecturePage();" style="display:none;">
+		  <span>수강정보</span>
+		</li>
+        <li class="mmenu" id="studyMenu" onclick="moveStudyPage();">
+          <span>자율학습</span>
+        </li>
+        <ul class="sub-menu" id="studySubMenu">
+        
+		  <li class="center-line" id="studyApplySubMenu" onclick="location.href = 'list.html';">자율학습 신청/현황</li>
+		  <li class="center-line" id="studystatus" onclick="location.href = 'status_act_type.html';">자율학습 통계</li>
+        </ul>
+        <li class="mmenu" id="pointMenu" onclick="movePointPage();" >
+          <span>상·벌점</span>
+        </li>
+        <ul class="sub-menu" id="pointSubMenu">
+          <li class="center-line" id="pointClassSubMenu" onclick="movePointPage();">상·벌점 현황</li>
+          <li class="center-line" id="pointstatus" onclick="location.href = '../point/point_status.html';">상·벌점 통계</li>
+		</ul>
+					<li class="mmenu" id="healthMenu" onclick="moveHealthPage();" >
+						<span>건강관리</span>
+					</li>
+					<ul class="sub-menu" id="healthSubMenu">
+	          <li class="center-line" id="inbodySubMenu" onclick="moveHealthPage();"><span id=smallmenu>인바디</span></li>
+	          <li class="center-line" id="dosingSubMenu" onclick="location.href = '../health/dosing_list.html';"><span id=smallmenu>투약</span></li>
+			  <li class="center-line" id="emergencySubMenu" onclick="location.href = '../health/emergency_list.html';"><span id=smallmenu>응급진료</span></li>
+			  <li class="center-line" id="careSubMenu" onclick="location.href = '../health/care_list.html';"><span id=smallmenu>요양</span></li>
+	        </ul>
+      </ul>
+    </div>
+		<a class="m_btn" id="menuOpen"><i class="xi-bars"></i></a>
+
+    <div class="user_lock">
+	      <div class="pw_change">
+	        <a href="../account/password.html">비밀번호 변경</a>
+	      </div>
+      <div class="logout">
+        <a href="javascript:void(0);" onclick="logout();">로그아웃</a>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="fl_body">
+    <div class="contents_wrap">
+      <div class="tit_box">
+        <h2>자율학습 신청/현황</h2>
+
+					<button onclick="showApplyPopup();" class="apply_btn"><i class="xi-border-color"></i></button>
+			  <div class="statisticsBtn_box" style="margin-left: 20px;">
+				  <button onclick="moveStatisticsPage();">개인별 통계</button>
+			  </div>
+		  </div>
+
+			<div class="search_box form-inline">
+				<div class="formBox studentStudy">
+	        <div class="form-group studyList">
+	          <select class="form-control mr-1" id="searchTimeSelect">
+						<option value="">시간</option>
+							<option value=1 >오 전</option>
+							<option value=2 >오 후</option>
+							<option value=3 >학습 I</option>
+							<option value=4 >학습 II</option>
+							<option value=5 >연장 학습(00~01시)</option>
+							<option value=6 >연장 학습(01~02시)</option>
+							<option value=7 >연장 학습(00~02시)</option>
+							<option value=8 >연장 학습(00~03시)</option>
+							<option value=9 >연장 학습(02~03시)</option>
+	          </select>
+	        </div>
+	        <div class="form-group studyList">
+	          <select class="form-control mr-1" id="searchPlaceSelect">
+						<option value="">장소</option>
+							<option value=1 >호실(요양)-주간 평일 3회</option>
+							<option value=2 >휴게실</option>
+							<option value=3 >본관</option>
+							<option value=4 >정독실</option>
+							<option value=5 >세미나공간</option>
+							<option value=6 >3층 스터디룸</option>
+							<option value=7 >소학습실(1층)</option>
+							<option value=8 >소학습실(2층)</option>
+							<option value=9 >소학습실(3층)</option>
+							<option value=10 >소학습실(4층)</option>
+							<option value=11 >소학습실(5층)</option>
+	          </select>
+	        </div>
+				</div>
+        <button class="search_btn apply" title="검색" onclick="search();"><i class="xi-search xi-2x"></i></button>
+      </div>
+
+		  <div class="m-table table-hover">
+			  	</div>
+
+      <table class="table table-hover">
+        <colgroup>
+<col width="5%">          <col width="5%">
+          <col width="7.5%">
+          <col width="7.5%">
+          <col width="7.5%">
+		  <col width="14%">
+		  <col width="20%">
+          <col width="7%">
+          <col width="7%">
+        </colgroup>
+        <thead>
+          <tr>
+<td></td>            <td>번호</td>
+            <td>날짜</td>
+            <td>시간</td>
+            <td>장소</td>
+			<td>지도교사(기타)</td>
+            <td class="table-left">비고</td>
+            <td>신청일</td>
+            <td>승인여부</td>
+          </tr>
+        </thead>
+        <tbody>
+
+        </tbody>
+    	</table>
+			<div class="row">
+					<div class="del-btn-wrap">
+						<button onclick="delItems();" class="delete_btn"><i class="xi-trash"></i></button>
+					</div>
+			</div>
+    </div>
+  </div>
+
+  <div class="footer_wrap">
+<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"No one ignorant of Mathematics enter&nbsp;here."</p>
+</div>
+<p></p>
+<div class="footer_wrap">
+    <p><a href="http://sasa.sjeduhs.kr/msi/indvdlInfoPolicy.do" target="_blank">개인정보처리방침</a> | ⓒ 2022 세종과학예술영재학교 All rights reserved.</p>
+</div>
+<div class="m_footer_wrap">
+    <a href="http://sasa.sjeduhs.kr/msi/indvdlInfoPolicy.do" target="_blank">개인정보처리방침</a><p>"No one ignorant of informatics enter&nbsp;here."</p><p>ⓒ 2022 세종과학예술영재학교 All rights reserved.</p><img src="../res/image/m_footerlogo.png" alt="모바일하단로고">
+</div>
+  <div id="applyPopup">
+		<div id='popupsi' class="applyPopup_box study_apply">
+			<h2 class="popUpTit">자율학습 등록</h2>
+	  	<button id="popCloseBtn_one"><i class="xi-close"></i></button>
+	  	<div class="select_box" id="applyFormArea"></div>
+			<div class="popUpBtnBox">
+				<button onclick="apply();" id="popUploadBtn_one">등록</button>
+			</div>
+		</div>
+  </div>
+</div>
+</body>
+</html>

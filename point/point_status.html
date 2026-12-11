@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>세종과학예술영재학교 - 자율학습</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="세종과학예술영재학교 기숙사 상·벌점현황">
+	<meta property="og:title" content="세종과학예술영재학교">
+	<meta property="og:description" content="세종과학예술영재학교 기숙사 상·벌점현황">
+	<link rel="apple-touch-icon" sizes="180x180" href="../res/image/favicon/apple-icon-180x180.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="../res/image/favicon/favicon-16x16.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="../res/image/favicon/favicon-32x32.png">
+	<link rel="manifest" href="../res/image/favicon/manifest.json">
+	<meta name="theme-color" content="#ffffff">
+	<link rel="stylesheet" href="../vendor/bootstrap/3.3.2/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="../css/style.css"/>
+	<link rel="stylesheet" type="text/css" href="../css/jquery.timepicker.min.css"/>
+	<link rel="stylesheet" href="../vendor/fontawesome/5.8.1/css/all.css">
+	<link rel="stylesheet" href="../vendor/xeicon/2/xeicon.min.css">
+	<link rel="stylesheet" href="../vendor/jquery-ui/1.12.1/themes/base/jquery-ui.css">
+	<script src="../js/jquery-3.1.1.min.js"></script>
+	<script src="../js/mirror.js"></script>
+	<script src="../js/jquery-ui.min.js"></script>
+	<script src="../js/jquery.timepicker.min.js"></script>
+	<script src="../vendor/chart.js/2.8.0/Chart.min.js"></script>
+</head>
+<script>
+$(document).ready(function() {
+	// 메뉴 설정
+	$("#pointMenu").addClass("ov");
+	$("#pointSubMenu").show();
+	$("#pointstatus").addClass("sub-ov");
+
+	$("[name=timepicker]").timepicker({
+		"timeFormat": "H:i"
+	});
+
+	$("#gradeSelect").change(function() {
+			var url = "point_status.html?";
+			location.href = url;
+	});
+
+	$("#classSelect").change(function() {
+			var url = "point_status.html?";
+			location.href = url;
+	});
+
+	$("#classNumberSelect").change(function() {
+			var url = "point_status.html?";
+			location.href = url;
+	});
+
+	$("[name=datepicker]").datepicker({
+			dateFormat: "yy-mm-dd", // Input Display Format 변경
+			showMonthAfterYear: true,   // 년도 먼저 나오고, 뒤에 월 표시
+			yearSuffix: "년",   // 달력의 년도 부분 뒤에 붙는 텍스트
+			monthNames: ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"], // 달력의 월 부분 Tooltip 텍스트
+			dayNamesMin: ["일","월","화","수","목","금","토"]   // 달력의 요일 부분 텍스트
+	});
+
+	data = {
+		datasets: [
+		{
+			label: "나",
+			backgroundColor: ['#03a9f4', '#03a9f4', '#03a9f4', '#03a9f4', '#03a9f4'],
+			data: [0, 0, 0, 0, 0, ]
+		},
+		{
+			label: "학년평균",
+			backgroundColor: ['#ff3d00', '#ff3d00', '#ff3d00', '#ff3d00', '#ff3d00'],
+			data: [2.59, 0.06, 0, 0, 1.07, ]
+		}
+		],
+		labels: ['아침 점호 지각', '타 호실 무단출입 및 타 호실 취침', '전자기기 반납시간 미준수', '전자기기로 게임하다 적발 시', '상기 내용에 포함되지 않았으나...', ]
+	};
+	var ctx1 = document.getElementById("veChart");
+	var myPieChart = new Chart(ctx1, {
+		type: 'bar',
+		data: data,
+		options: {}
+	});
+/*	var ctx1 = document.getElementById("veChart_m");
+	var myPieChart = new Chart(ctx1, {
+		type: 'bar',
+		data: data,
+		options: {maintainAspectRatio: false}
+	});*/
+
+	// 선그래프
+	var xLabelList = new Array('1주차', '2주차', '3주차', '4주차', '5주차', '6주차', '7주차', '8주차', '9주차', '10주차', '11주차', '12주차', '13주차', '14주차', '15주차', '16주차', '17주차', '18주차', '19주차', '20주차', '21주차', '22주차', '23주차', '24주차', '25주차', '26주차', '27주차', '28주차', '29주차', '30주차', '31주차', '32주차', '33주차', '34주차', '35주차', '36주차', '37주차', '38주차', '39주차', '40주차', '41주차', '42주차');
+	var A0 = new Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+	var A1 = new Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+	var A2 = new Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+	var A3 = new Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+	var A4 = new Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+	var ctx = document.getElementById("chartT").getContext("2d");
+	var chart = new Chart(ctx, {
+		type: "line",
+		data: {
+			labels: xLabelList,
+			datasets: [
+			{
+				label: "아침 점호 지각",
+				data: A0,
+				backgroundColor: "#ea0000",
+				borderColor: "#ea0000",
+				borderWidth: 2,
+				fill: false,
+				lineTension: 0
+			},
+			{
+				label: "타 호실 무단출입 및 타 호실 취침",
+				data: A1,
+				backgroundColor: "#ff9800",
+				borderColor: "#ff9800",
+				borderWidth: 2,
+				fill: false,
+				lineTension: 0
+			},
+			{
+				label: "전자기기 반납시간 미준수",
+				data: A2,
+				backgroundColor: "#ffeb3b",
+				borderColor: "#ffeb3b",
+				borderWidth: 2,
+				fill: false,
+				lineTension: 0
+			},
+			{
+				label: "전자기기로 게임하다 적발 시",
+				data: A3,
+				backgroundColor: "#8bc34a",
+				borderColor: "#8bc34a",
+				borderWidth: 2,
+				fill: false,
+				lineTension: 0
+			},
+			{
+				label: "상기 내용에 포함되지 않았으나...",
+				data: A4,
+				backgroundColor: "#03a9f4",
+				borderColor: "#03a9f4",
+				borderWidth: 2,
+				fill: false,
+				lineTension: 0
+			},
+			]
+		},
+		options: {
+			responsive: false,
+			scales: {
+				yAxes: [{
+					ticks: {
+						beginAtZero: true   // Y축 값이 0부터 시작
+					}
+				}]
+			},
+			hover: {
+				mode: "nearest",
+				intersect: true
+			},
+			tooltips: {
+				mode: "index",
+				intersect: false
+			}
+		}
+	});
+});
+
+</script>
+<body>
+<div class="main">
+  <script>
+$(document).ready(function() {
+	$("#yearSelect").change(function() {
+		var year = this.value;
+
+		$.post("/Lib/setting.action.php", {
+			mode: "change_year",
+			year: year
+		}, function(result) {
+			result = JSON.parse(result);
+			if ( result.header == "OK" ) {
+				location.href = "../main/index.html";
+			}
+			else {
+				alert("연도 변경에 실패하였습니다");
+			}
+		});
+  });
+
+	$("#menuOpen").click(function() {
+		location.href = "../main/m_left_menu.html";
+	})
+});
+
+function moveDevPage()
+{
+    location.href = "../device/list.html";
+}
+
+function moveOperationPage()
+{
+	location.href = "../operation/journal_lookup.html";
+}
+
+function moveLecturePage()
+{	
+	location.href = "../lecture/lecture_list.html";
+}
+
+function moveOutPage()
+{
+    location.href = "../out/list.html";
+}
+
+function moveStudyPage()
+{
+  
+    location.href = "../study/list.html";
+}
+
+function movePointPage()
+{
+    location.href = "list.html";
+}
+
+function settings() {
+    $.post("/Lib/settings.action.php", {
+        name: "study_apply_time_limit",
+        value: $("#satl").val()
+    }, function(result) {
+        console.log(result);
+    });
+}
+
+function moveHealthPage()
+{
+    location.href = "../health/inbody_list.html";
+}
+
+function startNewYear()
+{
+	location.href = "/main/new_year_change.php";
+}
+
+function logout()
+{
+  $.post("/Lib/user.action.php", {
+		mode: "logout"
+	}, function(result) {
+		if ( result.indexOf("OK") != -1 ) {
+			location.href = "../account/login.html";
+		}
+	});
+}
+</script>
+
+<style>
+.head_wrap {
+  padding: 15% 10% 2% 10%;
+}
+.user_wrap {
+	margin-top: 20px;
+	padding: 27px 0;
+}
+.user_wrap .class-info {
+  font-size: 13pt;
+  margin-top: 10px;
+}
+.menu_wrap {
+  margin-top: 50px;
+}
+.menu_wrap li {
+  float: none;
+  font-size: 14pt;
+  color: #36a3db;
+}
+.menu_wrap li:hover {
+  color: #0a4a7f;
+}
+.menu_wrap li:hover img {
+  background: #0a4a7f;
+}
+.menu_wrap li:last-of-type {
+  border-bottom: 0;
+}
+.menu_wrap li.ov {
+  color: #0a4a7f;
+  font-weight: bold;
+  border-top: 2px solid #0a4a7f;
+  border-bottom: 2px solid #0a4a7f;
+}
+.menu_wrap li.ov img {
+  background: #0a4a7f;
+}
+.menu_wrap li span {
+  width: 100px;
+  display: inline-block;
+  margin-left: 20px;
+}
+.menu_wrap .sub-menu {
+  display: none;
+}
+.menu_wrap .sub-menu li {
+  font-size: 12pt;
+  line-height: 40px;
+  height: 40px;
+  text-align: left;
+  border-bottom: 1px dotted #ccc;
+}
+.menu_wrap .sub-menu li::before {
+  content: "·";
+  margin-right: 5px;
+}
+.menu_wrap .sub-menu li:last-child {
+  border-bottom: 0;
+}
+.menu_wrap .sub-menu li.center-line {
+  width: 65%;
+  margin: 0 18%;
+  padding: 0 5%;
+  text-indent: 5px;
+  overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.menu_wrap .sub-menu li.sub-ov {
+  color: #0a4a7f;
+  font-weight: bold;
+}
+.data_wrap {
+  margin-top: 30px;
+}
+.owner {
+  padding: 0 10% 2% 10%;
+}
+.owner .menu_wrap {
+  margin-top: 18px;
+}
+.owner .menu_wrap li {
+  line-height: 63px;
+  height: 63px;
+}
+.owner .menu_wrap .sub-menu li {
+  line-height: 40px;
+  height: 40px;
+}
+.owner .user_lock {
+  margin-top: 30px;
+}
+</style>
+<div class="leftWrap">
+
+  <div class="head_wrap ">
+    <a href="../main/index.html" class="menu_logo">
+      <img src="../res/image/menu_logo.png" class="logo" alt="메뉴 로고">
+    </a>
+		<a href="../main/index.html" class="m_menu_logo">
+			<img src="../res/image/m_logo.png" class="logo" alt="모바일 메뉴 로고">
+		</a>
+    <div class="user_wrap">
+      <p>이름</p>
+        <p class="class-info">0학년 0반 0번</p>
+    </div>
+
+    <div class="menu_wrap">
+      <ul class="mainmenu">
+        <li class="mmenu" id="noticeMenu" onclick="location.href = '../board/notice_list.html';">
+          <span>공지사항</span>
+        </li>
+		<li class="mmenu" id="operationMenu" onclick="moveOperationPage();" style="display:none;">
+          <span>운영일지</span>
+        </li>
+        <ul class="sub-menu" id="operationSubMenu" style="display:none;">
+          <li class="center-line" id="writeSubMenu" onclick="location.href = '../operation/journal_write.html';">운영일지 작성</li>
+          <li class="center-line" id="lookupSubMenu" onclick="location.href = '../operation/journal_lookup.html';">운영일지 조회</li>
+        </ul>
+		<li class="mmenu" id="scheduleMenu" onclick="location.href = '../schedule/academic.html';" style="display:none;">
+		  <span>학사일정</span>
+		</li>
+        <li class="mmenu" id="outMenu" onclick="moveOutPage();" >
+          <span>외출·외박</span>
+        </li>
+        <ul class="sub-menu" id="outSubMenu">
+          <li class="center-line" id="outApplySubMenu" onclick="location.href = '../out/apply_list.html';">승인 / 거절</li>
+        </ul>
+		<li class="mmenu" id="deviceMenu" onclick="moveDevPage();" >
+		  <span>전자기기</span>
+		</li>
+		<ul class="sub-menu" id="devSubMenu">
+		</ul>
+		<li class="mmenu" id="lectureMenu" onclick="moveLecturePage();" style="display:none;">
+		  <span>수강정보</span>
+		</li>
+        <li class="mmenu" id="studyMenu" onclick="moveStudyPage();">
+          <span>자율학습</span>
+        </li>
+        <ul class="sub-menu" id="studySubMenu">
+        
+		  <li class="center-line" id="studyApplySubMenu" onclick="location.href = '../study/list.html';">자율학습 신청/현황</li>
+		  <li class="center-line" id="studystatus" onclick="location.href = '../study/status_act_type.html';">자율학습 통계</li>
+        </ul>
+        <li class="mmenu" id="pointMenu" onclick="movePointPage();" >
+          <span>상·벌점</span>
+        </li>
+        <ul class="sub-menu" id="pointSubMenu">
+          <li class="center-line" id="pointClassSubMenu" onclick="movePointPage();">상·벌점 현황</li>
+          <li class="center-line" id="pointstatus" onclick="location.href = 'point_status.html';">상·벌점 통계</li>
+		</ul>
+					<li class="mmenu" id="healthMenu" onclick="moveHealthPage();" >
+						<span>건강관리</span>
+					</li>
+					<ul class="sub-menu" id="healthSubMenu">
+	          <li class="center-line" id="inbodySubMenu" onclick="moveHealthPage();"><span id=smallmenu>인바디</span></li>
+	          <li class="center-line" id="dosingSubMenu" onclick="location.href = '../health/dosing_list.html';"><span id=smallmenu>투약</span></li>
+			  <li class="center-line" id="emergencySubMenu" onclick="location.href = '../health/emergency_list.html';"><span id=smallmenu>응급진료</span></li>
+			  <li class="center-line" id="careSubMenu" onclick="location.href = '../health/care_list.html';"><span id=smallmenu>요양</span></li>
+	        </ul>
+      </ul>
+    </div>
+		<a class="m_btn" id="menuOpen"><i class="xi-bars"></i></a>
+
+    <div class="user_lock">
+	      <div class="pw_change">
+	        <a href="../account/password.html">비밀번호 변경</a>
+	      </div>
+      <div class="logout">
+        <a href="javascript:void(0);" onclick="logout();">로그아웃</a>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="fl_body">
+    <div class="contents_wrap score_info">
+      <div class="tit_box" >
+        <h2>상·벌점 통계</h2>
+      </div>
+	    <div class="tit_box score_stu">
+		<p id="classText">
+0학년 0반 이름			</p>
+		</div>
+
+		<div class="statistics-box">
+			<table class="table table-hover">
+				<colgroup>
+					<col width="25%">
+					<col width="25%">
+					<col width="25%">
+					<col width="25%">
+				</colgroup>
+				<thead>
+					<tr>
+						<td></td>
+						<td>나</td>
+						<td>학년평균</td>
+						<td>전체평균</td>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>적발건수</td>
+						<td>0</td>
+						<td>3.72</td>
+						<td>2.93</td>
+					</tr>
+					<tr>
+						<td>누적벌점</td>
+						<td>0</td>
+						<td>5.02</td>
+						<td>4.1</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<h3 class="sta-tit"><b>누적통계</b></h3>
+		<table class="m-table table-hover" id="timeTable">
+		<colgroup>
+		<col width="25%">
+		<col width="25%">
+		<col width="25%">
+		<col width="25%">
+		</colgroup>
+		<thead>
+		<tr>
+		<td></td>
+		<td>나</td>
+		<td>학년평균</td>
+		<td>전체평균</td>
+		</tr>
+		</thead>
+		<tbody>
+		<tr>
+		<td>적발건수</td>
+		<td>0</td>
+		<td>3.72</td>
+		<td>2.93</td>
+		</tr>
+		<tr>
+		<td>누적벌점</td>
+		<td>0</td>
+		<td>5.02</td>
+		<td>4.1</td>
+		</tr>
+		</tbody>
+		</table>
+
+		<div>
+		<table class="m-table table-hover" id="timeTable">
+		  <colgroup>
+			<col width="60%">
+			<col width="20%">
+			<col width="20%">
+		  </colgroup>
+		  <thead>
+			<tr class="title">
+			  <th style="text-align:left;">항목</th>
+			  <th>나</th>
+			  <th>학년평균</th>
+			</tr>
+		  </thead>
+		  <tbody>
+			<tr>
+			  <td style="text-align:left;">아침 점호 지각(오전 8시까지 미등교) 또는 저녁 점호 불참</td>
+			  <td>0</td>
+			  <td>2.59</td>
+			</tr>
+			<tr>
+			  <td style="text-align:left;">타 호실 무단 출입 및 타 호실 취침</td>
+			  <td>0</td>
+			  <td>0.06</td>
+			</tr>
+			<tr>
+			  <td style="text-align:left;"></td>
+			  <td>0</td>
+			  <td>0</td>
+			</tr>
+			<tr>
+			  <td style="text-align:left;"></td>
+			  <td>0</td>
+			  <td>0</td>
+			</tr>
+			<tr>
+			  <td style="text-align:left;">상기 내용에 포함되지 않았으나 뚜렷이 지도할 내용  (단, 생활교육위원회 회부 사안의 경우에는 벌점 5점 부여)</td>
+			  <td>0</td>
+			  <td>1.07</td>
+			</tr>
+		  </tbody>
+		</table>
+
+        <table class="table table-hover" id="timeTable">
+          <colgroup>
+            <col width="70%">
+            <col width="15%">
+            <col width="15%">
+          </colgroup>
+          <thead>
+            <tr>
+			  <td style="text-align:left;">항목</td>
+			  <td>나</td>
+			  <td>학년평균</td>
+			</tr>
+          </thead>
+		  <tbody>
+		    <tr>
+			  <td style="text-align:left;">아침 점호 지각(오전 8시까지 미등교) 또는 저녁 점호 불참</td>
+			  <td>0</td>
+			  <td>2.59</td>
+			</tr>
+		    <tr>
+			  <td style="text-align:left;">타 호실 무단 출입 및 타 호실 취침</td>
+			  <td>0</td>
+			  <td>0.06</td>
+			</tr>
+		    <tr>
+			  <td style="text-align:left;"></td>
+			  <td>0</td>
+			  <td>0</td>
+			</tr>
+		    <tr>
+			  <td style="text-align:left;"></td>
+			  <td>0</td>
+			  <td>0</td>
+			</tr>
+		    <tr>
+			  <td style="text-align:left;">상기 내용에 포함되지 않았으나 뚜렷이 지도할 내용  (단, 생활교육위원회 회부 사안의 경우에는 벌점 5점 부여)</td>
+			  <td>0</td>
+			  <td>1.07</td>
+			</tr>
+		  </tbody>
+        </table>
+		</div>
+		<br>&nbsp;<br>
+		<div><canvas id="veChart" style="height:450px;width:100%;"></canvas></div>
+		<br><br>
+		<h3 class="sta-tit"><b>주별추이</b></h3>
+		<div style="width:100%;"><canvas id="chartT" style="height:450px;width:100%;"></canvas></div>
+    </div>
+	</div>
+
+</div>
+</body>
+</html>

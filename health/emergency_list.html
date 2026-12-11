@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>세종과학예술영재학교 - 건강관리</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="세종과학예술영재학교 기숙사 건강 관리 - 응급진료">
+	<meta property="og:title" content="세종과학예술영재학교">
+	<meta property="og:description" content="세종과학예술영재학교 기숙사 건강 관리 - 응급진료">
+	<link rel="apple-touch-icon" sizes="180x180" href="../res/image/favicon/apple-icon-180x180.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="../res/image/favicon/favicon-16x16.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="../res/image/favicon/favicon-32x32.png">
+	<link rel="manifest" href="../res/image/favicon/manifest.json">
+	<meta name="theme-color" content="#ffffff">
+	<link rel="stylesheet" href="../vendor/bootstrap/3.3.2/css/bootstrap.min.css">
+	<link rel="stylesheet" href="../vendor/fontawesome/5.8.1/css/all.css">
+	<link rel="stylesheet" href="../vendor/xeicon/2/xeicon.min.css">
+	<link rel="stylesheet" type="text/css" href="../css/style.css"/>
+	<link rel="stylesheet" href="../vendor/jquery-ui/1.12.1/themes/base/jquery-ui.css">
+	<link rel="stylesheet" href="../vendor/xeicon/2/xeicon.min.css">
+	<script src="../js/jquery-3.1.1.min.js"></script>
+	<script src="../js/mirror.js"></script>
+	<script src="../js/jquery-ui.min.js"></script>
+</head>
+<script>
+$(document).ready(function() {
+	// 메뉴 설정
+	$("#healthMenu").addClass("ov");
+	$("#healthSubMenu").show();
+	$("#emergencySubMenu").addClass("sub-ov");
+
+	$("[name=datepicker]").datepicker({
+		dateFormat: "yy-mm-dd",	// Input Display Format 변경
+		showMonthAfterYear: true,	// 년도 먼저 나오고, 뒤에 월 표시
+		yearSuffix: "년",	// 달력의 년도 부분 뒤에 붙는 텍스트
+		monthNames: ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"],	// 달력의 월 부분 Tooltip 텍스트
+		dayNamesMin: ["일","월","화","수","목","금","토"]	// 달력의 요일 부분 텍스트
+	});
+
+	$("#allCheck").click(function() {
+		var value = false;
+		if ( $(this).prop("checked") ) {
+			value = true;
+		}
+
+		$(":checkbox[name=itemCheck]").each(function() {
+			$(this).prop("checked", value);
+		});
+	});
+
+  $("[id^=popCloseBtn_]").click(function() {
+    $("#emergencyRegisterPopup").hide();
+		$(".fl_body").css("min-height", "auto");
+  });
+
+		changeClassSelectSearchData("3");
+
+});
+
+function showRegisterPopup()
+{
+  // 초기화
+	$("#popupTitle").text("응급진료 등록");
+
+  changeClassSelectData("1");
+	$("#dateText").val("");
+	$("#hospitalField").val("");
+	$("#reasonField").val("");
+  $("#recitalField").val("");
+
+	$(".fl_body").css("min-height", "580px");
+	$("#emergencyRegisterPopup").data("no", "");
+  $("#emergencyRegisterPopup").show();
+}
+
+/**
+ * 변경된 학년에 맞는 반 목록 표시
+ */
+function changeClassSelectData(grade, classInfo=null, classNumber=null)
+{
+	$("#gradeSelect option[value=" + grade + "]").prop("selected", "true");
+	$("#classSelect").empty();
+
+	if ( grade == "1" ) {
+      var option = "<option value='" + "1" + "'>" + "1" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "2" + "'>" + "2" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "3" + "'>" + "3" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "4" + "'>" + "4" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "5" + "'>" + "5" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "6" + "'>" + "6" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "7" + "'>" + "7" + "</option>";
+      $("#classSelect").append(option);
+	}
+	else if ( grade == "2" ) {
+      var option = "<option value='" + "1" + "'>" + "1" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "2" + "'>" + "2" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "3" + "'>" + "3" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "4" + "'>" + "4" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "5" + "'>" + "5" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "6" + "'>" + "6" + "</option>";
+      $("#classSelect").append(option);
+	}
+	else {
+      var option = "<option value='" + "1" + "'>" + "1" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "2" + "'>" + "2" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "3" + "'>" + "3" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "4" + "'>" + "4" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "5" + "'>" + "5" + "</option>";
+      $("#classSelect").append(option);
+      var option = "<option value='" + "6" + "'>" + "6" + "</option>";
+      $("#classSelect").append(option);
+	}
+
+	// 변경된 반에 맞는 학생들 목록 표시
+	if ( $("#classSelect option").length > 0 ) {
+		if ( classInfo ) {
+			$("#classSelect option[value=" + classInfo + "]").prop("selected", "true");
+			changeNumberSelectData(classInfo, classNumber);
+		}
+		else {
+			var firstClass = $("#classSelect option:eq(0)").val();
+			changeNumberSelectData(firstClass);
+		}
+	}
+}
+
+/**
+ * 변경된 반에 맞는 학생들 목록 표시
+ */
+function changeNumberSelectData(classInfo, classNumber=null)
+{
+	var grade = $("#gradeSelect option:selected").val();
+
+	$.post("/Lib/user.action.php", {
+		mode: "get_student_list",
+		grade: grade,
+		class: classInfo
+	}, function(result) {
+		result = JSON.parse(result);
+
+		$("#numberSelect").empty();
+		if ( result.length > 0 ) {
+			result.forEach(function(student) {
+				var option = "<option value='" + student.class_number + "'>" + student.class_number + "번 " + student.uname + "</option>";
+				$("#numberSelect").append(option);
+			});
+
+			if ( classNumber ) {
+				$("#numberSelect option[value=" + classNumber + "]").prop("selected", "true");
+			}
+		}
+	});
+}
+
+function register()
+{
+	var no = $("#emergencyRegisterPopup").data("no");
+  var grade = $("#gradeSelect option:selected").val();
+  var classInfo = $("#classSelect option:selected").val();
+  var number = $("#numberSelect option:selected").val();
+
+  if ( !grade || !classInfo || !number ) {
+    alert("학생 정보가 없습니다");
+    return;
+  }
+
+  var date = $("#dateText").val().trim();
+  if ( !date ) {
+    alert("날짜를 입력해주세요");
+    return;
+  }
+	date = Date.parse(date + "T00:00:00+09:00") / 1000;
+
+  var hospital = $("#hospitalField").val().trim();
+  if ( !hospital ) {
+    alert("병원명을 입력해주세요");
+    return;
+  }
+
+  var reason = $("#reasonField").val().trim();
+  var recital = $("#recitalField").val().trim();
+
+	$("#loadingBox i").addClass("xi-spin");
+	$("#loadingBox").show();
+	$("#popUploadBtn_one").hide();
+
+	$.post("/Lib/health.action.php", {
+		mode: "emergency_save",
+		no: no,
+		grade: grade,
+		class: classInfo,
+		class_number: number,
+		date: date,
+		hospital: hospital,
+		reason: reason,
+    recital: recital
+	}, function(result) {
+		result = JSON.parse(result);
+
+		if ( result.header == "OK" ) {
+			alert("저장되었습니다");
+			location.reload();
+		}
+		else {
+			if ( result.content == "PERM_ERR" ) {
+				alert("권한이 없습니다");
+			}
+			else {
+				alert("저장 실패하였습니다");
+			}
+
+			$("#popUploadBtn_one").show();
+			$("#loadingBox").hide();
+			$("#loadingBox i").removeClass("xi-spin");
+		}
+	});
+}
+
+function delItems()
+{
+  var delItems = "";
+	$(":checkbox[name=itemCheck]:checked").each(function() {
+		if ( delItems != "" ) {
+			delItems += "," + this.value;
+		}
+		else {
+			delItems = this.value;
+		}
+	});
+	$(":checkbox[name=itemCheck_m]:checked").each(function() {
+		if ( delItems != "" ) {
+			delItems += "," + this.value;
+		}
+		else {
+			delItems = this.value;
+		}
+	});
+
+	if ( !delItems ) {
+		alert("삭제할 항목을 선택해주세요");
+		return;
+	}
+
+	if ( confirm("삭제하시겠습니까?") ) {
+		$.post("/Lib/health.action.php", {
+			mode: "emergency_del",
+			del_items: delItems
+		}, function(result) {
+			if ( result.indexOf("OK") != -1 ) {
+				location.reload();
+			}
+			else {
+				result = JSON.parse(result);
+				if ( result.content == "PERM_ERR" ) {
+					alert("권한이 없습니다");
+				}
+				else {
+					alert("삭제 실패하였습니다");
+				}
+			}
+		});
+	}
+}
+
+/**
+ * 변경된 학년에 맞는 반 목록 표시
+ */
+function changeClassSelectSearchData(grade, isNewSetting)
+{
+	$("#searchClassSelect").empty();
+
+	var option = "<option value=''>반</option>";
+	$("#searchClassSelect").append(option);
+
+	if ( grade == "1" ) {
+      var option = "<option value='" + "1" + "'>" + "1" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "2" + "'>" + "2" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "3" + "'>" + "3" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "4" + "'>" + "4" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "5" + "'>" + "5" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "6" + "'>" + "6" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "7" + "'>" + "7" + "반</option>";
+      $("#searchClassSelect").append(option);
+	}
+	else if ( grade == "2" ) {
+      var option = "<option value='" + "1" + "'>" + "1" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "2" + "'>" + "2" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "3" + "'>" + "3" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "4" + "'>" + "4" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "5" + "'>" + "5" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "6" + "'>" + "6" + "반</option>";
+      $("#searchClassSelect").append(option);
+	}
+	else if ( grade == "3" ) {
+      var option = "<option value='" + "1" + "'>" + "1" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "2" + "'>" + "2" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "3" + "'>" + "3" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "4" + "'>" + "4" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "5" + "'>" + "5" + "반</option>";
+      $("#searchClassSelect").append(option);
+      var option = "<option value='" + "6" + "'>" + "6" + "반</option>";
+      $("#searchClassSelect").append(option);
+	}
+
+	if ( !isNewSetting ) {
+			$("#searchClassSelect option[value=" + "3" + "]").prop("selected", "true");
+			changeNumberSelectSearchData("3", isNewSetting);
+	}
+	else {
+		var firstClass = $("#searchClassSelect option:eq(0)").val();
+		changeNumberSelectSearchData(firstClass, isNewSetting);
+	}
+}
+
+/**
+ * 변경된 반에 맞는 학생들 목록 표시
+ */
+function changeNumberSelectSearchData(classInfo, isNewSetting)
+{
+	$("#searchNumberSelect").empty();
+
+	var option = "<option value=''>이름</option>";
+	$("#searchNumberSelect").append(option);
+
+	if ( !classInfo ) { return; }
+
+	var grade = $("#searchGradeSelect option:selected").val();
+
+	$.post("/Lib/user.action.php", {
+		mode: "get_student_list",
+		grade: grade,
+		class: classInfo
+	}, function(result) {
+		result = JSON.parse(result);
+		if ( result.length > 0 ) {
+			result.forEach(function(student) {
+				var option = "<option value='" + student.class_number + "'>" + student.uname + "</option>";
+				$("#searchNumberSelect").append(option);
+			});
+
+			if ( !isNewSetting ) {
+				$("#searchNumberSelect option[value=" + "14" + "]").prop("selected", "true");
+			}
+		}
+	});
+}
+
+function search()
+{
+	var grade = $("#searchGradeSelect option:selected").val();
+	var classInfo = $("#searchClassSelect option:selected").val();
+	var classNumber = $("#searchNumberSelect option:selected").val();
+	var date = $("#bdateInput").val();
+
+	var searchUrl = "emergency_list.html?";
+	searchUrl += "date=" + date;
+	location.href = searchUrl;
+}
+
+function showEditPopup(no, grade, classInfo, classNumber, date, hospital, reason, recital)
+{
+	reason = reason.replace(/#D#/g, "\\");
+	reason = reason.replace(/#C#/g, "\"");
+    reason = reason.replace(/#B#/g, "'");
+	hospital = hospital.replace(/#D#/g, "\\");
+	hospital = hospital.replace(/#C#/g, "\"");
+    hospital = hospital.replace(/#B#/g, "'");
+	recital = recital.replace(/#D#/g, "\\");
+	recital = recital.replace(/#C#/g, "\"");
+    recital = recital.replace(/#B#/g, "'");
+
+	$("#popupTitle").text("응급진료 수정");
+	changeClassSelectData(grade, classInfo, classNumber);
+
+	var wdateTime = new Date(date * 1000);
+	var month = (wdateTime.getMonth() + 1) < 10 ? "0" + (wdateTime.getMonth() + 1) : wdateTime.getMonth() + 1;
+	var date = wdateTime.getDate() < 10 ? "0" + wdateTime.getDate() : wdateTime.getDate();
+	$("#dateText").val(wdateTime.getFullYear() + "-" + month + "-" + date);
+
+	$("#hospitalField").val(hospital);
+	$("#reasonField").val(reason);
+	$("#recitalField").val(recital);
+
+	$(".fl_body").css("min-height", "580px");
+	$("#emergencyRegisterPopup").data("no", no);
+	$("#emergencyRegisterPopup").show();
+
+	// 모바일에서만 스크롤 상단으로 이동
+	if ( window.matchMedia("(max-width: 767px)").matches ) {
+		$("html, body").animate({scrollTop: 0}, 300);
+	}
+}
+function excelDownload()
+{
+    location.href = "/Lib/Excel/emergency_list_excel.php?date=&grade=0&class=0&class_number=0";
+}
+</script>
+<body>
+<div class="main">
+  <script>
+$(document).ready(function() {
+	$("#yearSelect").change(function() {
+		var year = this.value;
+
+		$.post("/Lib/setting.action.php", {
+			mode: "change_year",
+			year: year
+		}, function(result) {
+			result = JSON.parse(result);
+			if ( result.header == "OK" ) {
+				location.href = "../main/index.html";
+			}
+			else {
+				alert("연도 변경에 실패하였습니다");
+			}
+		});
+  });
+
+	$("#menuOpen").click(function() {
+		location.href = "../main/m_left_menu.html";
+	})
+});
+
+function moveDevPage()
+{
+    location.href = "../device/list.html";
+}
+
+function moveOperationPage()
+{
+	location.href = "../operation/journal_lookup.html";
+}
+
+function moveLecturePage()
+{	
+	location.href = "../lecture/lecture_list.html";
+}
+
+function moveOutPage()
+{
+    location.href = "../out/list.html";
+}
+
+function moveStudyPage()
+{
+  
+    location.href = "../study/list.html";
+}
+
+function movePointPage()
+{
+    location.href = "../point/list.html";
+}
+
+function settings() {
+    $.post("/Lib/settings.action.php", {
+        name: "study_apply_time_limit",
+        value: $("#satl").val()
+    }, function(result) {
+        console.log(result);
+    });
+}
+
+function moveHealthPage()
+{
+    location.href = "inbody_list.html";
+}
+
+function startNewYear()
+{
+	location.href = "/main/new_year_change.php";
+}
+
+function logout()
+{
+  $.post("/Lib/user.action.php", {
+		mode: "logout"
+	}, function(result) {
+		if ( result.indexOf("OK") != -1 ) {
+			location.href = "../account/login.html";
+		}
+	});
+}
+</script>
+
+<style>
+.head_wrap {
+  padding: 15% 10% 2% 10%;
+}
+.user_wrap {
+	margin-top: 20px;
+	padding: 27px 0;
+}
+.user_wrap .class-info {
+  font-size: 13pt;
+  margin-top: 10px;
+}
+.menu_wrap {
+  margin-top: 50px;
+}
+.menu_wrap li {
+  float: none;
+  font-size: 14pt;
+  color: #36a3db;
+}
+.menu_wrap li:hover {
+  color: #0a4a7f;
+}
+.menu_wrap li:hover img {
+  background: #0a4a7f;
+}
+.menu_wrap li:last-of-type {
+  border-bottom: 0;
+}
+.menu_wrap li.ov {
+  color: #0a4a7f;
+  font-weight: bold;
+  border-top: 2px solid #0a4a7f;
+  border-bottom: 2px solid #0a4a7f;
+}
+.menu_wrap li.ov img {
+  background: #0a4a7f;
+}
+.menu_wrap li span {
+  width: 100px;
+  display: inline-block;
+  margin-left: 20px;
+}
+.menu_wrap .sub-menu {
+  display: none;
+}
+.menu_wrap .sub-menu li {
+  font-size: 12pt;
+  line-height: 40px;
+  height: 40px;
+  text-align: left;
+  border-bottom: 1px dotted #ccc;
+}
+.menu_wrap .sub-menu li::before {
+  content: "·";
+  margin-right: 5px;
+}
+.menu_wrap .sub-menu li:last-child {
+  border-bottom: 0;
+}
+.menu_wrap .sub-menu li.center-line {
+  width: 65%;
+  margin: 0 18%;
+  padding: 0 5%;
+  text-indent: 5px;
+  overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.menu_wrap .sub-menu li.sub-ov {
+  color: #0a4a7f;
+  font-weight: bold;
+}
+.data_wrap {
+  margin-top: 30px;
+}
+.owner {
+  padding: 0 10% 2% 10%;
+}
+.owner .menu_wrap {
+  margin-top: 18px;
+}
+.owner .menu_wrap li {
+  line-height: 63px;
+  height: 63px;
+}
+.owner .menu_wrap .sub-menu li {
+  line-height: 40px;
+  height: 40px;
+}
+.owner .user_lock {
+  margin-top: 30px;
+}
+</style>
+<div class="leftWrap">
+
+  <div class="head_wrap ">
+    <a href="../main/index.html" class="menu_logo">
+      <img src="../res/image/menu_logo.png" class="logo" alt="메뉴 로고">
+    </a>
+		<a href="../main/index.html" class="m_menu_logo">
+			<img src="../res/image/m_logo.png" class="logo" alt="모바일 메뉴 로고">
+		</a>
+    <div class="user_wrap">
+      <p>이름</p>
+        <p class="class-info">0학년 0반 0번</p>
+    </div>
+
+    <div class="menu_wrap">
+      <ul class="mainmenu">
+        <li class="mmenu" id="noticeMenu" onclick="location.href = '../board/notice_list.html';">
+          <span>공지사항</span>
+        </li>
+		<li class="mmenu" id="operationMenu" onclick="moveOperationPage();" style="display:none;">
+          <span>운영일지</span>
+        </li>
+        <ul class="sub-menu" id="operationSubMenu" style="display:none;">
+          <li class="center-line" id="writeSubMenu" onclick="location.href = '../operation/journal_write.html';">운영일지 작성</li>
+          <li class="center-line" id="lookupSubMenu" onclick="location.href = '../operation/journal_lookup.html';">운영일지 조회</li>
+        </ul>
+		<li class="mmenu" id="scheduleMenu" onclick="location.href = '../schedule/academic.html';" style="display:none;">
+		  <span>학사일정</span>
+		</li>
+        <li class="mmenu" id="outMenu" onclick="moveOutPage();" >
+          <span>외출·외박</span>
+        </li>
+        <ul class="sub-menu" id="outSubMenu">
+          <li class="center-line" id="outApplySubMenu" onclick="location.href = '../out/apply_list.html';">승인 / 거절</li>
+        </ul>
+		<li class="mmenu" id="deviceMenu" onclick="moveDevPage();" >
+		  <span>전자기기</span>
+		</li>
+		<ul class="sub-menu" id="devSubMenu">
+		</ul>
+		<li class="mmenu" id="lectureMenu" onclick="moveLecturePage();" style="display:none;">
+		  <span>수강정보</span>
+		</li>
+        <li class="mmenu" id="studyMenu" onclick="moveStudyPage();">
+          <span>자율학습</span>
+        </li>
+        <ul class="sub-menu" id="studySubMenu">
+        
+		  <li class="center-line" id="studyApplySubMenu" onclick="location.href = '../study/list.html';">자율학습 신청/현황</li>
+		  <li class="center-line" id="studystatus" onclick="location.href = '../study/status_act_type.html';">자율학습 통계</li>
+        </ul>
+        <li class="mmenu" id="pointMenu" onclick="movePointPage();" >
+          <span>상·벌점</span>
+        </li>
+        <ul class="sub-menu" id="pointSubMenu">
+          <li class="center-line" id="pointClassSubMenu" onclick="movePointPage();">상·벌점 현황</li>
+          <li class="center-line" id="pointstatus" onclick="location.href = '../point/point_status.html';">상·벌점 통계</li>
+		</ul>
+					<li class="mmenu" id="healthMenu" onclick="moveHealthPage();" >
+						<span>건강관리</span>
+					</li>
+					<ul class="sub-menu" id="healthSubMenu">
+	          <li class="center-line" id="inbodySubMenu" onclick="moveHealthPage();"><span id=smallmenu>인바디</span></li>
+	          <li class="center-line" id="dosingSubMenu" onclick="location.href = 'dosing_list.html';"><span id=smallmenu>투약</span></li>
+			  <li class="center-line" id="emergencySubMenu" onclick="location.href = 'emergency_list.html';"><span id=smallmenu>응급진료</span></li>
+			  <li class="center-line" id="careSubMenu" onclick="location.href = 'care_list.html';"><span id=smallmenu>요양</span></li>
+	        </ul>
+      </ul>
+    </div>
+		<a class="m_btn" id="menuOpen"><i class="xi-bars"></i></a>
+
+    <div class="user_lock">
+	      <div class="pw_change">
+	        <a href="../account/password.html">비밀번호 변경</a>
+	      </div>
+      <div class="logout">
+        <a href="javascript:void(0);" onclick="logout();">로그아웃</a>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="fl_body">
+    <div class="contents_wrap">
+      <div class="tit_box">
+        <h2>응급진료</h2>
+      </div>
+
+
+			<div class="search_box  form-inline display-none">
+				<div class="formBox studHealth">
+					<div class="form-group studyApply">
+						<input type="text" id="bdateInput" class="form-control" name="datepicker" title="날짜" placeholder="날짜" value="" readonly="true"/>
+					</div>
+				</div>
+        <button class="search_btn " title="검색" onclick="search();"><i class="xi-search xi-2x"></i></button>
+      </div>
+
+		  <div class="m-table table-hover">
+		  </div>
+
+      <table class="table table-hover">
+        <colgroup>
+          <col width="5%">
+          <col width="8%">
+          <col width="8%">
+          <col width="21%">
+          <col width="23%">
+          <col width="17%">
+          <col width="8%">
+        </colgroup>
+        <thead>
+          <tr>
+            <td>번호</td>
+            <td>학년/반</td>
+            <td>이름</td>
+            <td>병원명</td>
+            <td class="table-left">사유</td>
+            <td class="table-left">비고</td>
+            <td>날짜</td>
+          </tr>
+        </thead>
+        <tbody>
+
+        </tbody>
+      </table>
+
+			<div class="row">
+
+	    </div>
+    </div>
+  </div>
+
+  <div id="emergencyRegisterPopup">
+		<div class="emergencyRegister_box">
+			<h2 id="popupTitle" class="popUpTit">응급진료 등록</h2>
+			<button id="popCloseBtn_one"><i class="xi-close"></i></button>
+				<div class="select_box">
+					<section class="grade">
+						<p>학년</p>
+				    <select id="gradeSelect" onchange="changeClassSelectData(this.value);">
+				      <option value="1">1</option>
+				      <option value="2">2</option>
+				      <option value="3">3</option>
+				    </select>
+					</section>
+
+					<section class="class">
+						<p>반</p>
+				    <select id="classSelect" onchange="changeNumberSelectData(this.value);">
+				    </select>
+					</section>
+
+					<section class="number">
+						<p>번호</p>
+				    <select id="numberSelect">
+				    </select>
+					</section>
+
+					<section class="date">
+						<p>날짜</p>
+						<input type="text" id="dateText" name="datepicker" title="날짜" readonly="true"/>
+					</section>
+
+					<section class="hospital">
+						<p>병원명</p>
+						<input type="text" id="hospitalField"/>
+					</section>
+
+          <section>
+						<p>사유</p>
+						<textarea rows="3" id="reasonField"></textarea>
+					</section>
+
+          <section>
+						<p>비고</p>
+						<textarea rows="3" id="recitalField"></textarea>
+					</section>
+				</div>
+				<div class="popUpBtnBox">
+					<button id="popUploadBtn_one" onclick="register();">등록</button>
+					<div class="loading-box" id="loadingBox">
+						<i class="xi-spinner-1"></i>
+					</div>
+				</div>
+		</div>
+	</div>
+
+	<div class="footer_wrap">
+<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"No one ignorant of Mathematics enter&nbsp;here."</p>
+</div>
+<p></p>
+<div class="footer_wrap">
+    <p><a href="http://sasa.sjeduhs.kr/msi/indvdlInfoPolicy.do" target="_blank">개인정보처리방침</a> | ⓒ 2022 세종과학예술영재학교 All rights reserved.</p>
+</div>
+<div class="m_footer_wrap">
+    <a href="http://sasa.sjeduhs.kr/msi/indvdlInfoPolicy.do" target="_blank">개인정보처리방침</a><p>"No one ignorant of informatics enter&nbsp;here."</p><p>ⓒ 2022 세종과학예술영재학교 All rights reserved.</p><img src="../res/image/m_footerlogo.png" alt="모바일하단로고">
+</div></div>
+</body>
+</html>

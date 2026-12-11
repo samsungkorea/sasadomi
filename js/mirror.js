@@ -1,0 +1,65 @@
+/* Static mirror helper.
+ * 1) Pages were saved per query string as "name@query.html". When a page is
+ *    opened as "name.html?query", jump to the saved copy for that query.
+ * 2) There is no server here: login/logout answer locally so the pages can
+ *    still be browsed. Other server requests are left as they are.
+ */
+(function () {
+  var saved = {"Lib/file_down": ["type=notice&fname="], "board/notice_edit": ["no=2", "no=4", "no=3", "no=1"], "board/notice_list": ["find=", "page=1"], "board/notice_view": ["no=2", "no=4", "no=3", "no=1", "no="], "device/statistics_personal_ti": ["bdate="], "out/list": ["type=", "page=1", "page=2"], "point/edit": ["no="], "point/list": ["tab=1&page=1"], "point/statistics_personal_i": ["view=", "bdate=2026_2-3-1&edate=2026_2-12-31&item1=", "bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=", "bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=", "view=table&bdate=", "bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=9&page=1", "bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=9&page=2", "bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=9&page=3", "bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=9&page=4"], "point/statistics_personal_ti": ["tab=1&bdate=2026_2-3-1&edate=2026_2-12-31", "tab=2&bdate=2026_2-3-1&edate=2026_2-12-31", "tab=1&bdate=", "tab=1&bdate=2026_2-3-1&edate=2026_2-12-31&page=1", "tab=2&bdate=", "tab=2&bdate=2026_2-3-1&edate=2026_2-12-31&page=1", "tab=2&bdate=2026_2-3-1&edate=2026_2-12-31&page=2"], "study/list": ["page=1", "page=2", "page=3", "page=4"], "study/statistics_personal": ["bdate=2026_2-3-1&edate=2026-12-11", "bdate="], "study/status_act_type": ["grade=0&class=0&class_number=0&bdate=", "bdate=&edate=&grade=0&class=0&class_number=0", "bdate=2026_2-3-1&edate=2026-12-11&grade=0&class=0&class_number=0"], "study/status_other": ["bdate=&edate=&grade=0&class=0&class_number=0", "bdate=2026_2-3-1&edate=2026-12-11&grade=0&class=0&class_number=0", "grade=0&class=0&class_number=0&bdate="], "study/status_subject": ["bdate=&edate=&grade=0&class=0&class_number=0", "grade=0&class=0&class_number=0&bdate=", "bdate=2026_2-3-1&edate=2026-12-11&grade=0&class=0&class_number=0"]};
+
+  function parse(q) {
+    var out = {};
+    q.split("&").forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf("=");
+      var k = i < 0 ? kv : kv.slice(0, i);
+      var v = i < 0 ? "" : kv.slice(i + 1);
+      out[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, " "));
+    });
+    return out;
+  }
+
+  var search = location.search.replace(/^\?/, "");
+  var m = location.pathname.match(/([^\/]+\/[^\/@]+)\.html$/);
+  if (search && m) {
+    var dir = m[1].split("/")[0], name = m[1].split("/")[1];
+    var list = saved[dir + "/" + name] || [];
+    var pick = list.indexOf(search) >= 0 ? search : null;
+    if (!pick) {
+      // closest saved copy: has every non-empty value that was asked for
+      var want = parse(search), best = null, bestExtra = 1e9;
+      list.forEach(function (q) {
+        var have = parse(q), ok = true, extra = 0, k;
+        for (k in want) if (want[k] !== "" && have[k] !== want[k]) ok = false;
+        for (k in have) if (!(k in want)) extra++;
+        if (ok && extra < bestExtra) { best = q; bestExtra = extra; }
+      });
+      pick = best;
+    }
+    if (pick) location.replace(name + "@" + pick + ".html" + location.hash);
+  }
+
+  function hook() {
+    var $ = window.jQuery;
+    if (!$ || $.__mirror) return;
+    $.__mirror = true;
+    var post = $.post;
+    $.post = function (url, data, cb) {
+      if (typeof url === "string" && url.indexOf("user.action.php") >= 0 && data) {
+        if (typeof data === "function") { cb = data; data = {}; }
+        var res = null;
+        if (data.mode === "login") {
+          res = JSON.stringify({ code: "PW_VERIFY_SUCCESS", rating: "2", grade: "0", "class": "0", class_number: "0" });
+        } else if (data.mode === "logout") {
+          res = "OK";
+        }
+        if (res !== null) {
+          setTimeout(function () { if (cb) cb(res); }, 0);
+          return $.Deferred().resolve(res).promise();
+        }
+      }
+      return post.apply(this, arguments);
+    };
+  }
+  hook();
+})();

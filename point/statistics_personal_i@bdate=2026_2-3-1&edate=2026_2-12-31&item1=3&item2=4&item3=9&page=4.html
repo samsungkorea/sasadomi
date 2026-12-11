@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>세종과학예술영재학교 - 상·벌점</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="세종과학예술영재학교 기숙사 상·벌점 개인별 통계 - 항목별">
+	<meta property="og:title" content="세종과학예술영재학교">
+	<meta property="og:description" content="세종과학예술영재학교 기숙사 상·벌점 개인별 통계 - 항목별">
+	<link rel="apple-touch-icon" sizes="180x180" href="../res/image/favicon/apple-icon-180x180.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="../res/image/favicon/favicon-16x16.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="../res/image/favicon/favicon-32x32.png">
+	<link rel="manifest" href="../res/image/favicon/manifest.json">
+	<meta name="theme-color" content="#ffffff">
+	<link rel="stylesheet" href="../vendor/bootstrap/3.3.2/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="../css/style.css"/>
+	<link rel="stylesheet" href="../vendor/xeicon/2/xeicon.min.css">
+	<link rel="stylesheet" href="../vendor/jquery-ui/1.12.1/themes/base/jquery-ui.css">
+	<link rel="stylesheet" href="../vendor/fontawesome/5.8.1/css/all.css">
+	<link rel="stylesheet" href="../vendor/xeicon/2/xeicon.min.css">
+	<script src="../js/jquery-3.1.1.min.js"></script>
+	<script src="../js/mirror.js"></script>
+	<script src="../js/jquery-ui.min.js"></script>
+	<script src="../vendor/chart.js/2.9.3/Chart.js"></script>
+</head>
+<script>
+var chart, chartConf;
+
+$(document).ready(function() {
+	// 메뉴 설정
+	$("#pointMenu").addClass("ov");
+		$("#pointSubMenu").show();
+		$("#pointClassSubMenu").addClass("sub-ov");
+
+	$("[name=datepicker]").datepicker({
+		dateFormat: "yy-mm-dd",	// Input Display Format 변경
+		showMonthAfterYear: true,	// 년도 먼저 나오고, 뒤에 월 표시
+		yearSuffix: "년",	// 달력의 년도 부분 뒤에 붙는 텍스트
+		monthNames: ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"],	// 달력의 월 부분 Tooltip 텍스트
+		dayNamesMin: ["일","월","화","수","목","금","토"]	// 달력의 요일 부분 텍스트
+	});
+
+	$("[name=viewTypeRadio]").click(function() {
+		var url = "statistics_personal_i.html?view=" + this.value + "&bdate=2026_2-3-1&edate=2026_2-12-31";
+		location.href = url;
+	})
+
+	// view_type : table
+	$("#item1TypeTableSelect").change(function() {
+		var url = "statistics_personal_i.html?bdate=2026_2-3-1&edate=2026_2-12-31&item1=" + this.value + "&item2=4&item3=9&page=4";
+		location.href = url;
+	});
+
+	$("#item2TypeTableSelect").change(function() {
+		var url = "statistics_personal_i.html?bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=" + this.value + "&item3=9&page=4";
+		location.href = url;
+	});
+
+	$("#item3TypeTableSelect").change(function() {
+		var url = "statistics_personal_i.html?bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=" + this.value + "&page=4";
+		location.href = url;
+	});
+
+	// view_type : graph
+	$("#item1TypeGraphSelect").change(function() {
+		var label = $("#" + this.id + " option:selected").text();
+		changeDataGraph(1, this.value, label);
+	});
+
+	$("#item2TypeGraphSelect").change(function() {
+		var label = $("#" + this.id + " option:selected").text();
+		changeDataGraph(2, this.value, label);
+	});
+
+	$("#item3TypeGraphSelect").change(function() {
+		var label = $("#" + this.id + " option:selected").text();
+		changeDataGraph(3, this.value, label);
+	});
+
+	$("#item4TypeGraphSelect").change(function() {
+		var label = $("#" + this.id + " option:selected").text();
+		changeDataGraph(4, this.value, label);
+	});
+
+});
+
+function showDataGraph()
+{
+	var xLabelList = new Array();
+	var totalList = new Array();
+	var itemList1 = new Array();
+	var itemList2 = new Array();
+	var itemList3 = new Array();
+	var itemList4 = new Array();
+		xLabelList.push((Number("0") + 1) + "주차");
+		totalList.push("");
+		itemList1.push("");
+		itemList2.push("");
+		itemList3.push("");
+		itemList4.push("");
+		xLabelList.push((Number("1") + 1) + "주차");
+		totalList.push("");
+		itemList1.push("");
+		itemList2.push("");
+		itemList3.push("");
+		itemList4.push("");
+		xLabelList.push((Number("2") + 1) + "주차");
+		totalList.push("");
+		itemList1.push("");
+		itemList2.push("");
+		itemList3.push("");
+		itemList4.push("");
+		xLabelList.push((Number("3") + 1) + "주차");
+		totalList.push("");
+		itemList1.push("");
+		itemList2.push("");
+		itemList3.push("");
+		itemList4.push("");
+		xLabelList.push((Number("4") + 1) + "주차");
+		totalList.push("");
+		itemList1.push("");
+		itemList2.push("");
+		itemList3.push("");
+		itemList4.push("");
+		xLabelList.push((Number("5") + 1) + "주차");
+		totalList.push("");
+		itemList1.push("");
+		itemList2.push("");
+		itemList3.push("");
+		itemList4.push("");
+
+	var ctx = document.getElementById("chart").getContext("2d");
+ 	chartConf = {
+		type: "line",
+		data: {
+			labels: xLabelList,
+			datasets: [{
+				label: "전체",
+				data: totalList,
+				backgroundColor: "#131e69",
+				borderColor: "#131e69",
+				borderWidth: 2,
+				fill: false,	// 선 아래 영역 표시 X
+				lineTension: 0	// 직선으로 표시
+			}, {
+				label: "아침 점호 지각(오전 8시까지 미등교) 또는 저녁 점호 불참",
+				data: itemList1,
+				backgroundColor: "#e65232",
+				borderColor: "#e65232",
+				borderWidth: 2,
+				fill: false,
+				lineTension: 0
+			}, {
+				label: "호실 청결상태 불량",
+				data: itemList2,
+				backgroundColor: "#3e8bf2",
+				borderColor: "#3e8bf2",
+				borderWidth: 2,
+				fill: false,
+				lineTension: 0
+			}, {
+				label: "학습 시간 지각, 무단 이석",
+				data: itemList3,
+				backgroundColor: "#2fc852",
+				borderColor: "#2fc852",
+				borderWidth: 2,
+				fill: false,
+				lineTension: 0
+			}, {
+				label: "귀사 기간 미 준수 및 귀가 신고 불이행",
+				data: itemList4,
+				backgroundColor: "#932fc8",
+				borderColor: "#932fc8",
+				borderWidth: 2,
+				fill: false,
+				lineTension: 0
+			}]
+		},
+		options: {
+			scales: {
+				yAxes: [{
+					ticks: {
+						beginAtZero: true	// Y축 값이 0부터 시작
+					}
+				}]
+			},
+			hover: {
+				mode: "nearest",
+				intersect: true
+			},
+			tooltips: {
+				mode: "index",
+				intersect: false
+			}
+		}
+	};
+	chart = new Chart(ctx, chartConf);
+}
+
+function changeDataGraph(dataIdx, itemIdx, label)
+{
+	if ( chart ) {
+		var dataset = chartConf.data.datasets;
+		for ( var i=0; i<dataset.length; i++ ) {
+			var data = dataset[i].data;
+			if ( i == dataIdx ) {
+				dataset[i].label = label;
+
+				var itemList = new Array();
+				dataset[i].data = itemList;
+
+				break;
+			}
+		}
+		chart.update();
+	}
+}
+
+function search()
+{
+	var bdate = $("#bdateInput").val();
+	var edate = $("#edateInput").val();
+
+	if ( !bdate || !edate ) {
+		alert("날짜를 입력해주세요");
+		return;
+	}
+
+	var bdateTime = new Date(bdate).getTime() / 1000;
+	var edateTime = new Date(edate).getTime() / 1000;
+	if ( bdateTime > edateTime ) {
+		alert("날짜를 다시 확인해주세요");
+		return;
+	}
+
+	var url = "statistics_personal_i.html?view=table&bdate=" + bdate + "&edate=" + edate;
+	location.href = url;
+}
+</script>
+<body>
+<div class="main">
+  <script>
+$(document).ready(function() {
+	$("#yearSelect").change(function() {
+		var year = this.value;
+
+		$.post("/Lib/setting.action.php", {
+			mode: "change_year",
+			year: year
+		}, function(result) {
+			result = JSON.parse(result);
+			if ( result.header == "OK" ) {
+				location.href = "../main/index.html";
+			}
+			else {
+				alert("연도 변경에 실패하였습니다");
+			}
+		});
+  });
+
+	$("#menuOpen").click(function() {
+		location.href = "../main/m_left_menu.html";
+	})
+});
+
+function moveDevPage()
+{
+    location.href = "../device/list.html";
+}
+
+function moveOperationPage()
+{
+	location.href = "../operation/journal_lookup.html";
+}
+
+function moveLecturePage()
+{	
+	location.href = "../lecture/lecture_list.html";
+}
+
+function moveOutPage()
+{
+    location.href = "../out/list.html";
+}
+
+function moveStudyPage()
+{
+  
+    location.href = "../study/list.html";
+}
+
+function movePointPage()
+{
+    location.href = "list.html";
+}
+
+function settings() {
+    $.post("/Lib/settings.action.php", {
+        name: "study_apply_time_limit",
+        value: $("#satl").val()
+    }, function(result) {
+        console.log(result);
+    });
+}
+
+function moveHealthPage()
+{
+    location.href = "../health/inbody_list.html";
+}
+
+function startNewYear()
+{
+	location.href = "/main/new_year_change.php";
+}
+
+function logout()
+{
+  $.post("/Lib/user.action.php", {
+		mode: "logout"
+	}, function(result) {
+		if ( result.indexOf("OK") != -1 ) {
+			location.href = "../account/login.html";
+		}
+	});
+}
+</script>
+
+<style>
+.head_wrap {
+  padding: 15% 10% 2% 10%;
+}
+.user_wrap {
+	margin-top: 20px;
+	padding: 27px 0;
+}
+.user_wrap .class-info {
+  font-size: 13pt;
+  margin-top: 10px;
+}
+.menu_wrap {
+  margin-top: 50px;
+}
+.menu_wrap li {
+  float: none;
+  font-size: 14pt;
+  color: #36a3db;
+}
+.menu_wrap li:hover {
+  color: #0a4a7f;
+}
+.menu_wrap li:hover img {
+  background: #0a4a7f;
+}
+.menu_wrap li:last-of-type {
+  border-bottom: 0;
+}
+.menu_wrap li.ov {
+  color: #0a4a7f;
+  font-weight: bold;
+  border-top: 2px solid #0a4a7f;
+  border-bottom: 2px solid #0a4a7f;
+}
+.menu_wrap li.ov img {
+  background: #0a4a7f;
+}
+.menu_wrap li span {
+  width: 100px;
+  display: inline-block;
+  margin-left: 20px;
+}
+.menu_wrap .sub-menu {
+  display: none;
+}
+.menu_wrap .sub-menu li {
+  font-size: 12pt;
+  line-height: 40px;
+  height: 40px;
+  text-align: left;
+  border-bottom: 1px dotted #ccc;
+}
+.menu_wrap .sub-menu li::before {
+  content: "·";
+  margin-right: 5px;
+}
+.menu_wrap .sub-menu li:last-child {
+  border-bottom: 0;
+}
+.menu_wrap .sub-menu li.center-line {
+  width: 65%;
+  margin: 0 18%;
+  padding: 0 5%;
+  text-indent: 5px;
+  overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.menu_wrap .sub-menu li.sub-ov {
+  color: #0a4a7f;
+  font-weight: bold;
+}
+.data_wrap {
+  margin-top: 30px;
+}
+.owner {
+  padding: 0 10% 2% 10%;
+}
+.owner .menu_wrap {
+  margin-top: 18px;
+}
+.owner .menu_wrap li {
+  line-height: 63px;
+  height: 63px;
+}
+.owner .menu_wrap .sub-menu li {
+  line-height: 40px;
+  height: 40px;
+}
+.owner .user_lock {
+  margin-top: 30px;
+}
+</style>
+<div class="leftWrap">
+
+  <div class="head_wrap ">
+    <a href="../main/index.html" class="menu_logo">
+      <img src="../res/image/menu_logo.png" class="logo" alt="메뉴 로고">
+    </a>
+		<a href="../main/index.html" class="m_menu_logo">
+			<img src="../res/image/m_logo.png" class="logo" alt="모바일 메뉴 로고">
+		</a>
+    <div class="user_wrap">
+      <p>이름</p>
+        <p class="class-info">0학년 0반 0번</p>
+    </div>
+
+    <div class="menu_wrap">
+      <ul class="mainmenu">
+        <li class="mmenu" id="noticeMenu" onclick="location.href = '../board/notice_list.html';">
+          <span>공지사항</span>
+        </li>
+		<li class="mmenu" id="operationMenu" onclick="moveOperationPage();" style="display:none;">
+          <span>운영일지</span>
+        </li>
+        <ul class="sub-menu" id="operationSubMenu" style="display:none;">
+          <li class="center-line" id="writeSubMenu" onclick="location.href = '../operation/journal_write.html';">운영일지 작성</li>
+          <li class="center-line" id="lookupSubMenu" onclick="location.href = '../operation/journal_lookup.html';">운영일지 조회</li>
+        </ul>
+		<li class="mmenu" id="scheduleMenu" onclick="location.href = '../schedule/academic.html';" style="display:none;">
+		  <span>학사일정</span>
+		</li>
+        <li class="mmenu" id="outMenu" onclick="moveOutPage();" >
+          <span>외출·외박</span>
+        </li>
+        <ul class="sub-menu" id="outSubMenu">
+          <li class="center-line" id="outApplySubMenu" onclick="location.href = '../out/apply_list.html';">승인 / 거절</li>
+        </ul>
+		<li class="mmenu" id="deviceMenu" onclick="moveDevPage();" >
+		  <span>전자기기</span>
+		</li>
+		<ul class="sub-menu" id="devSubMenu">
+		</ul>
+		<li class="mmenu" id="lectureMenu" onclick="moveLecturePage();" style="display:none;">
+		  <span>수강정보</span>
+		</li>
+        <li class="mmenu" id="studyMenu" onclick="moveStudyPage();">
+          <span>자율학습</span>
+        </li>
+        <ul class="sub-menu" id="studySubMenu">
+        
+		  <li class="center-line" id="studyApplySubMenu" onclick="location.href = '../study/list.html';">자율학습 신청/현황</li>
+		  <li class="center-line" id="studystatus" onclick="location.href = '../study/status_act_type.html';">자율학습 통계</li>
+        </ul>
+        <li class="mmenu" id="pointMenu" onclick="movePointPage();" >
+          <span>상·벌점</span>
+        </li>
+        <ul class="sub-menu" id="pointSubMenu">
+          <li class="center-line" id="pointClassSubMenu" onclick="movePointPage();">상·벌점 현황</li>
+          <li class="center-line" id="pointstatus" onclick="location.href = 'point_status.html';">상·벌점 통계</li>
+		</ul>
+					<li class="mmenu" id="healthMenu" onclick="moveHealthPage();" >
+						<span>건강관리</span>
+					</li>
+					<ul class="sub-menu" id="healthSubMenu">
+	          <li class="center-line" id="inbodySubMenu" onclick="moveHealthPage();"><span id=smallmenu>인바디</span></li>
+	          <li class="center-line" id="dosingSubMenu" onclick="location.href = '../health/dosing_list.html';"><span id=smallmenu>투약</span></li>
+			  <li class="center-line" id="emergencySubMenu" onclick="location.href = '../health/emergency_list.html';"><span id=smallmenu>응급진료</span></li>
+			  <li class="center-line" id="careSubMenu" onclick="location.href = '../health/care_list.html';"><span id=smallmenu>요양</span></li>
+	        </ul>
+      </ul>
+    </div>
+		<a class="m_btn" id="menuOpen"><i class="xi-bars"></i></a>
+
+    <div class="user_lock">
+	      <div class="pw_change">
+	        <a href="../account/password.html">비밀번호 변경</a>
+	      </div>
+      <div class="logout">
+        <a href="javascript:void(0);" onclick="logout();">로그아웃</a>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="fl_body">
+    <div class="contents_wrap">
+      <div class="tit_box score_stu">
+        <h2>상·벌점 개인별 통계 - 항목별</h2>
+				<p id="studentText">0학년 0반 이름</p>
+      </div>
+
+			<div class="search_box form-inline per">
+				<div class="form-group">
+					<input type="text" id="bdateInput" class="form-control" name="datepicker" title="시작 날짜" placeholder="날짜" value="2026_2-3-1" readonly="true"/>
+				</div>
+				~
+				<div class="form-group">
+					<input type="text" id="edateInput" class="form-control" name="datepicker" title="마지막 날짜" placeholder="날짜" value="2026_2-12-31" readonly="true"/>
+				</div>
+				<button class="search_btn" title="검색" onclick="search();"><i class="fas fa-search fa-2x"></i></button>
+			</div>
+
+			<div class="statistics-box personal">
+				<table class="table table-hover">
+					<colgroup>
+						<col width="50%">
+						<col width="50%">
+					</colgroup>
+					<thead>
+						<tr>
+							<td>상점</td>
+							<td>벌점</td>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>0</td>
+							<td>0</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="score_breif plus score_statistics">
+				<div class="progressSelect">
+					<div><input type="radio" name="viewTypeRadio" id="viewTypeTable" value="table" checked/><label for="viewTypeTable">표</label></div>
+					<div><input type="radio" name="viewTypeRadio" id="viewTypeGraph" value="graph" /><label for="viewTypeGraph">그래프</label></div>
+				</div>
+
+					<table class="table table-hover">
+			      <colgroup>
+			        <col width="16%">
+			        <col width="16%">
+              <col width="17%">
+			        <col width="17%">
+			        <col width="17%">
+			        <col width="17%">
+			      </colgroup>
+			      <thead>
+			        <tr>
+			          <td>주차</td>
+			          <td>기간</td>
+                <td>전체</td>
+			          <td>
+                  <select id="item1TypeTableSelect" class="point itemTypeSelect">
+    									<option value=3 selected>아침 점호 지각(오전 8시까지 미등교) 또는 저녁 점호 불참</option>
+    									<option value=4 >호실 청결상태 불량</option>
+    									<option value=9 >학습 시간 지각, 무단 이석</option>
+    									<option value=10 >귀사 기간 미 준수 및 귀가 신고 불이행</option>
+    									<option value=11 >소란행위, 취침 방해,   특별한 사유 없이 취침 시간에 호실 밖에 있는 경우</option>
+    									<option value=12 >기숙사 내 허용되지 않은 음식물 및 물품 반입</option>
+    									<option value=13 >휴게실 이외의 장소에서 취식, 시간 미준수</option>
+    									<option value=14 >사전 신고 없이 자습 시간 중 호실 취침</option>
+    									<option value=15 >타 호실 무단 출입 및 타 호실 취침</option>
+    									<option value=16 >학습 공간에서 학습과 관계없는 행위(게임, 드라마 시청 등)를   하는 경우</option>
+    									<option value=17 >기숙사 무단 출입 및 방조  (이용 가능 시각이 아님에도 출입하는 경우, 이용가능 대상이    아닌 학생이 기숙사에 머무를 수 있도록 조력하는 경우 등)</option>
+    									<option value=18 >사감의 정당한 지시 불이행(비명시 항목)</option>
+    									<option value=19 >기숙사 사감의 승인 없이 배달음식을 기숙사에 반입 및 섭취</option>
+    									<option value=20 >무단 외출(기숙사 동에서 이탈)</option>
+    									<option value=21 >상기 내용에 포함되지 않았으나 뚜렷이 지도할 내용  (단, 생활교육위원회 회부 사안의 경우에는 벌점 5점 부여)</option>
+    									<option value=22 >정당한 사유 없이 귀사하지 않음(무단 외박 포함)</option>
+    									<option value=23 >사감에 대한 불손한 언행 및 태도</option>
+                  </select>
+                </td>
+								<td>
+                  <select id="item2TypeTableSelect" class="point itemTypeSelect">
+    									<option value=3 >아침 점호 지각(오전 8시까지 미등교) 또는 저녁 점호 불참</option>
+    									<option value=4 selected>호실 청결상태 불량</option>
+    									<option value=9 >학습 시간 지각, 무단 이석</option>
+    									<option value=10 >귀사 기간 미 준수 및 귀가 신고 불이행</option>
+    									<option value=11 >소란행위, 취침 방해,   특별한 사유 없이 취침 시간에 호실 밖에 있는 경우</option>
+    									<option value=12 >기숙사 내 허용되지 않은 음식물 및 물품 반입</option>
+    									<option value=13 >휴게실 이외의 장소에서 취식, 시간 미준수</option>
+    									<option value=14 >사전 신고 없이 자습 시간 중 호실 취침</option>
+    									<option value=15 >타 호실 무단 출입 및 타 호실 취침</option>
+    									<option value=16 >학습 공간에서 학습과 관계없는 행위(게임, 드라마 시청 등)를   하는 경우</option>
+    									<option value=17 >기숙사 무단 출입 및 방조  (이용 가능 시각이 아님에도 출입하는 경우, 이용가능 대상이    아닌 학생이 기숙사에 머무를 수 있도록 조력하는 경우 등)</option>
+    									<option value=18 >사감의 정당한 지시 불이행(비명시 항목)</option>
+    									<option value=19 >기숙사 사감의 승인 없이 배달음식을 기숙사에 반입 및 섭취</option>
+    									<option value=20 >무단 외출(기숙사 동에서 이탈)</option>
+    									<option value=21 >상기 내용에 포함되지 않았으나 뚜렷이 지도할 내용  (단, 생활교육위원회 회부 사안의 경우에는 벌점 5점 부여)</option>
+    									<option value=22 >정당한 사유 없이 귀사하지 않음(무단 외박 포함)</option>
+    									<option value=23 >사감에 대한 불손한 언행 및 태도</option>
+                  </select>
+                </td>
+                <td>
+                  <select id="item3TypeTableSelect" class="point itemTypeSelect">
+    									<option value=3 >아침 점호 지각(오전 8시까지 미등교) 또는 저녁 점호 불참</option>
+    									<option value=4 >호실 청결상태 불량</option>
+    									<option value=9 selected>학습 시간 지각, 무단 이석</option>
+    									<option value=10 >귀사 기간 미 준수 및 귀가 신고 불이행</option>
+    									<option value=11 >소란행위, 취침 방해,   특별한 사유 없이 취침 시간에 호실 밖에 있는 경우</option>
+    									<option value=12 >기숙사 내 허용되지 않은 음식물 및 물품 반입</option>
+    									<option value=13 >휴게실 이외의 장소에서 취식, 시간 미준수</option>
+    									<option value=14 >사전 신고 없이 자습 시간 중 호실 취침</option>
+    									<option value=15 >타 호실 무단 출입 및 타 호실 취침</option>
+    									<option value=16 >학습 공간에서 학습과 관계없는 행위(게임, 드라마 시청 등)를   하는 경우</option>
+    									<option value=17 >기숙사 무단 출입 및 방조  (이용 가능 시각이 아님에도 출입하는 경우, 이용가능 대상이    아닌 학생이 기숙사에 머무를 수 있도록 조력하는 경우 등)</option>
+    									<option value=18 >사감의 정당한 지시 불이행(비명시 항목)</option>
+    									<option value=19 >기숙사 사감의 승인 없이 배달음식을 기숙사에 반입 및 섭취</option>
+    									<option value=20 >무단 외출(기숙사 동에서 이탈)</option>
+    									<option value=21 >상기 내용에 포함되지 않았으나 뚜렷이 지도할 내용  (단, 생활교육위원회 회부 사안의 경우에는 벌점 5점 부여)</option>
+    									<option value=22 >정당한 사유 없이 귀사하지 않음(무단 외박 포함)</option>
+    									<option value=23 >사감에 대한 불손한 언행 및 태도</option>
+                  </select>
+                </td>
+			        </tr>
+			      </thead>
+			      <tbody>
+			          <tr>
+			            <td>40주차</td>
+			            <td>11-23&nbsp;&nbsp;~&nbsp;&nbsp;11-29</td>
+                  <td>0</td>
+			            <td>0</td>
+									<td>0</td>
+									<td>0</td>
+			          </tr>
+			          <tr>
+			            <td>41주차</td>
+			            <td>11-30&nbsp;&nbsp;~&nbsp;&nbsp;12-06</td>
+                  <td>0</td>
+			            <td>0</td>
+									<td>0</td>
+									<td>0</td>
+			          </tr>
+			          <tr>
+			            <td>42주차</td>
+			            <td>12-07&nbsp;&nbsp;~&nbsp;&nbsp;12-13</td>
+                  <td>0</td>
+			            <td>0</td>
+									<td>0</td>
+									<td>0</td>
+			          </tr>
+			          <tr>
+			            <td>43주차</td>
+			            <td>12-14&nbsp;&nbsp;~&nbsp;&nbsp;12-20</td>
+                  <td>0</td>
+			            <td>0</td>
+									<td>0</td>
+									<td>0</td>
+			          </tr>
+			          <tr>
+			            <td>44주차</td>
+			            <td>12-21&nbsp;&nbsp;~&nbsp;&nbsp;12-27</td>
+                  <td>0</td>
+			            <td>0</td>
+									<td>0</td>
+									<td>0</td>
+			          </tr>
+			          <tr>
+			            <td>45주차</td>
+			            <td>12-28&nbsp;&nbsp;~&nbsp;&nbsp;12-31</td>
+                  <td>0</td>
+			            <td>0</td>
+									<td>0</td>
+									<td>0</td>
+			          </tr>
+			      </tbody>
+			    </table>
+				</div>
+
+				<div class="row">
+		      <div class="col align-center text-center fixed-lecture-page-links">
+		        <ul class='page'><li><a href='statistics_personal_i@bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=9&page=1.html' class='page-link'><i class='fas fa-angle-double-left'></i></a></li><li><i class='fas fa-angle-left'></i></li><li><a href='statistics_personal_i@bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=9&page=1.html' class='page-link'>1</a></li><li><a href='statistics_personal_i@bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=9&page=2.html' class='page-link'>2</a></li><li><a href='statistics_personal_i@bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=9&page=3.html' class='page-link'>3</a></li><li class='current-page'><span>4</span></li><li><i class='fas fa-angle-right'></i></li><li><a href='statistics_personal_i@bdate=2026_2-3-1&edate=2026_2-12-31&item1=3&item2=4&item3=9&page=4.html' class='page-link'><i class='fas fa-angle-double-right'></i></a></li></ul>
+		      </div>
+		    </div>
+    </div>
+  </div>
+
+  <div class="footer_wrap">
+<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"No one ignorant of Mathematics enter&nbsp;here."</p>
+</div>
+<p></p>
+<div class="footer_wrap">
+    <p><a href="http://sasa.sjeduhs.kr/msi/indvdlInfoPolicy.do" target="_blank">개인정보처리방침</a> | ⓒ 2022 세종과학예술영재학교 All rights reserved.</p>
+</div>
+<div class="m_footer_wrap">
+    <a href="http://sasa.sjeduhs.kr/msi/indvdlInfoPolicy.do" target="_blank">개인정보처리방침</a><p>"No one ignorant of informatics enter&nbsp;here."</p><p>ⓒ 2022 세종과학예술영재학교 All rights reserved.</p><img src="../res/image/m_footerlogo.png" alt="모바일하단로고">
+</div></div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<meta charset="utf-8"><script>
+$(document).ready(function() {
+	$("[name=datepicker]").datepicker({
+		dateFormat: "yy-mm-dd",	// Input Display Format 변경
+		showMonthAfterYear: true,	// 년도 먼저 나오고, 뒤에 월 표시
+		yearSuffix: "년",	// 달력의 년도 부분 뒤에 붙는 텍스트
+		monthNames: ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"],	// 달력의 월 부분 Tooltip 텍스트
+		dayNamesMin: ["일","월","화","수","목","금","토"]	// 달력의 요일 부분 텍스트
+		// minDate: "+1d"	// 최소 선택일자 -> 지난 날은 선택할 수 없도록 설정
+	});
+
+  $("[name=timepicker]").timepicker({
+		"timeFormat": "H:i",
+		"step": 60
+	});
+});
+
+function apply()
+{
+  var type = $("#typeSelect option:selected").val();
+
+	var beginDate = $("#beginDate").val();
+  var beginTime = $("#beginTime").val();
+  var endDate = $("#endDate").val();
+  var endTime = $("#endTime").val();
+	if ( !beginDate || !beginTime || !endDate || !endTime ) {
+		alert("날짜를 입력해주세요");
+		return;
+	}
+
+	var bdate = Date.parse(beginDate + "T" + beginTime + ":00+09:00") / 1000;
+	var edate = Date.parse(endDate + "T" + endTime + ":00+09:00") / 1000;
+  if ( bdate > edate || endTime == "22:00" || endTime == "23:00" || endTime == "00:00") {
+    alert("귀사 시간을 다시 확인해주세요");
+    return;
+  }
+
+  var reason = $("#reasonText").val().trim();
+  if ( !reason ) {
+    alert("사유를 입력해주세요");
+    return;
+  }
+
+	$("#loadingBox i").addClass("xi-spin");
+	$("#loadingBox").show();
+	$("#popUploadBtn_one").hide();
+
+	$.post("/Lib/school_out.action.php", {
+		mode: "apply",
+		grade: "0",
+		class: "0",
+		class_number: "0",
+    bdate: bdate,
+    edate: edate,
+    type: type,
+    reason: reason
+	}, function(result) {
+		result = JSON.parse(result);
+
+		if ( result.header == "OK" ) {
+			alert("신청 완료하였습니다");
+			location.reload();
+		}
+		else {
+			if ( result.content == "PERM_ERR" ) {
+				alert("권한이 없습니다");
+			}
+			else if ( result.content == "APPLY_INFO_EXIST" ) {
+				alert("해당 시간에 이미 신청하였습니다");
+			}
+			else if ( result.content == "STUDY_APPLY_INFO_EXIST" ) {
+				alert("해당 시간에 이미 자율학습을 신청하였습니다");
+			}
+			else if ( result.content == "HEALTH_CARE_INFO_EXIST" ) {
+				alert("해당 시간에 이미 요양을 신청하였습니다");
+			}
+			else {
+				alert("신청 실패하였습니다");
+			}
+
+			$("#popUploadBtn_one").show();
+			$("#loadingBox").hide();
+			$("#loadingBox i").removeClass("xi-spin");
+		}
+	});
+}
+</script>
+
+<div>
+	<section>
+		<p>구분</p>
+		<select id="typeSelect">
+      <option value=1>외출</option>
+      <option value=2>외박</option>
+		</select>
+	</section>
+
+	<section class="dateForm">
+		<p>날짜</p>
+		<div class="beginBox">
+			<input type="text" id="beginDate" name="datepicker" placeholder="날짜" readonly="true"/>
+		    <input type="text" id="beginTime" name="timepicker" placeholder="시간" onFocus="this.blur();"/>
+		</div>
+		<div class="divide-box">~</div>
+		<div class="endBox">
+			<input type="text" id="endDate" name="datepicker" placeholder="날짜" readonly="true"/>
+	    <input type="text" id="endTime" name="timepicker" placeholder="시간" onFocus="this.blur();"/>
+		</div>
+	</section>
+
+	<section>
+		<p>사유</p>
+		<textarea id="reasonText" rows="3"></textarea>
+	</section>
+</div>

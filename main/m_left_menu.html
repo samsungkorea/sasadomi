@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>세종과학예술영재학교</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="세종과학예술영재학교 기숙사 메인 페이지입니다">
+	<meta property="og:title" content="세종과학예술영재학교">
+	<meta property="og:description" content="세종과학예술영재학교 기숙사 메인 페이지입니다">
+	<link rel="apple-touch-icon" sizes="180x180" href="../res/image/favicon/apple-icon-180x180.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="../res/image/favicon/favicon-16x16.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="../res/image/favicon/favicon-32x32.png">
+	<link rel="manifest" href="../res/image/favicon/manifest.json">
+	<meta name="theme-color" content="#ffffff">
+	<link rel="stylesheet" href="../vendor/bootstrap/3.3.2/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="../css/style.css"/>
+	<link rel="stylesheet" href="../vendor/font-awesome/5.8.2/css/all.min.css" />
+	<link rel="stylesheet" href="../vendor/xeicon/2/xeicon.min.css">
+	<script src="../js/jquery-3.1.1.min.js"></script>
+	<script src="../js/mirror.js"></script>
+</head>
+<script>
+$(document).ready(function() {
+	$("#yearSelect").change(function() {
+		var year = this.value;
+
+		$.post("/Lib/setting.action.php", {
+			mode: "change_year",
+			year: year
+		}, function(result) {
+			result = JSON.parse(result);
+			if ( result.header == "OK" ) {
+				location.href = "index.html";
+			}
+			else {
+				alert("연도 변경에 실패하였습니다");
+			}
+		});
+  });
+
+  $("#menuClose").click(function() {
+    history.back();
+  })
+});
+
+function moveOutPage()
+{
+    location.href = "../out/list.html";
+}
+
+function moveOperationPage()
+{
+}
+
+function moveDevPage()
+{
+	  location.href = "../device/list.html";
+}
+
+function moveLecturePage()
+{
+}
+
+function moveStudyPage()
+{
+    location.href = "../study/list.html";
+}
+
+function movePointPage()
+{
+    location.href = "../point/list.html";
+}
+
+function moveHealthPage()
+{
+    location.href = "../health/inbody_list.html";
+}
+
+function startNewYear()
+{
+	location.href = "/main/new_year_change.php";
+}
+
+function logout()
+{
+  $.post("/Lib/user.action.php", {
+		mode: "logout"
+	}, function(result) {
+		if ( result.indexOf("OK") != -1 ) {
+			location.href = "../account/login.html";
+		}
+	});
+}
+</script>
+
+<body>
+  <div class="m_menu_wrap">
+    <div style="position:relative; width:100%; height:auto; background:#fff;">
+      <div class="m_user_wrap">
+        <button type="button" name="button" class="close_btn" id="menuClose"><i class="xi-close"></i></button>
+        <p>이름</p>
+          <p class="class-info">&nbsp;&nbsp;|&nbsp;&nbsp;0학년 0반 0번</p>
+      </div>
+
+      <ul class="m_mainmenu">
+        <li class="mmenu" onclick="location.href = '../board/notice_list.html';">
+          <span>공지사항</span>
+        </li>
+        <li class="mmenu" onclick="moveOutPage();" >
+          <span>외출·외박</span>
+        </li>
+		<li class="mmenu" onclick="moveDevPage();" >
+          <span>전자기기</span>
+        </li>
+        <li class="mmenu" onclick="moveStudyPage();">
+          <span>자율학습</span>
+        </li>
+          <ul class="sub-menu">
+		      	<li class="center-line" onclick="location.href = '../study/list.html';">자율학습 신청/현황</li>
+		      	<li class="center-line" onclick="location.href = '../study/status_act_type.html';">자율학습 통계</li>
+		  </ul>
+        <li class="mmenu" onclick="movePointPage();" >
+          <span>상·벌점</span>
+        </li>
+          <ul class="sub-menu">
+            <li class="center-line" id="pointClassSubMenu" onclick="movePointPage();">상·벌점 현황</li>
+		    	  <li class="center-line" onclick="location.href = '../point/point_status.html';">상·벌점 통계</li>
+		  </ul>
+					<li class="mmenu" id="healthMenu" onclick="moveHealthPage();" >
+						<span>건강관리</span>
+					</li>
+					<ul class="sub-menu" id="healthSubMenu">
+					</ul>
+       </ul>
+
+       <div class="m_user_lock">
+          <div class="pw_change">
+            <a href="../account/password.html">비밀번호 변경</a>
+          </div>
+         <div class="logout">
+           <a href="javascript:void(0);" onclick="logout();">로그아웃</a>
+         </div>
+       </div>
+     </div>
+  </div>
+</body>
+</html>
