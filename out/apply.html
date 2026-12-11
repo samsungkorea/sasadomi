@@ -21,6 +21,27 @@ $(document).ready(function() {
 	$("#beginTime").val("17:00");
 	$("#endDate").val(today);
 	$("#endTime").val("20:00");
+
+	// 외출일 때만 사유에 "저녁식사"를 미리 채움. 학생이 직접 쓴 사유는 건드리지 않음
+	var DEFAULT_REASON = "저녁식사";
+	$("#reasonText").val(DEFAULT_REASON);
+
+	$("#typeSelect").change(function() {
+		var reason = $("#reasonText").val().trim();
+		if ( this.value == "2" && reason == DEFAULT_REASON ) {
+			$("#reasonText").val("");	// 외박에는 맞지 않으므로 비움
+		}
+		else if ( this.value == "1" && reason == "" ) {
+			$("#reasonText").val(DEFAULT_REASON);
+		}
+	});
+
+	// 미리 채운 사유가 그대로일 때 누르면 전체 선택 → 바로 타이핑하면 새 사유로 바뀜
+	$("#reasonText").on("focus", function() {
+		var el = this;
+		if ( el.value != DEFAULT_REASON ) return;
+		setTimeout(function() { el.setSelectionRange(0, el.value.length); }, 0);	// iOS는 focus 직후 선택이 풀려서 한 박자 늦춤
+	});
 });
 
 function apply()
