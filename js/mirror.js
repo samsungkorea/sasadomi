@@ -43,8 +43,19 @@
   var OUT_KEY = "mirror_out_apply";
 
   function outLoad() {
-    try { return JSON.parse(localStorage.getItem(OUT_KEY)) || []; }
+    var list;
+    try { list = JSON.parse(localStorage.getItem(OUT_KEY)) || []; }
     catch (e) { return []; }
+    // 중복 검사가 생기기 전에 같은 시간으로 여러 번 들어간 신청은 먼저 신청한 하나만 남김
+    var seen = {};
+    var clean = list.filter(function (it) {
+      var k = it.type + "|" + it.bdate + "|" + it.edate;
+      if (seen[k]) return false;
+      seen[k] = true;
+      return true;
+    });
+    if (clean.length !== list.length) outSave(clean);
+    return clean;
   }
   function outSave(list) {
     try { localStorage.setItem(OUT_KEY, JSON.stringify(list)); } catch (e) {}
@@ -188,6 +199,17 @@
         var out = null;
         if (data.mode === "apply") {
           var list = outLoad();
+          // 원본 사이트 규칙: 이미 신청한 시간과 겹치면 APPLY_INFO_EXIST
+          // (끝나는 시각에 바로 이어서 시작하는 건 겹침이 아님)
+          var nb = Number(data.bdate), ne = Number(data.edate);
+          var overlap = list.some(function (it) {
+            return nb < Number(it.edate) && Number(it.bdate) < ne;
+          });
+          if (overlap) {
+            out = JSON.stringify({ header: "FAIL", content: "APPLY_INFO_EXIST" });
+            setTimeout(function () { if (cb) cb(out); }, 0);
+            return $.Deferred().resolve(out).promise();
+          }
           list.push({
             id: String(Date.now()),
             type: String(data.type),
